@@ -9,8 +9,9 @@
 //  Le son ne démarre qu'après une première interaction (règle des navigateurs) et se coupe
 //  avec le bouton 🔊/🔇 (choix mémorisé).
 // ============================================================
-import { decor, traineauPasse, CSS_DECOR } from "./noel-decor.js?v=509";
-import { MORCEAUX_NOEL } from "./noel-morceaux.js?v=509";
+import { decor, traineauPasse, CSS_DECOR } from "./noel-decor.js?v=510";
+import { MORCEAUX_NOEL } from "./noel-morceaux.js?v=510";
+import * as spotify from "./spotify.js?v=510";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
 const CLE = "topissimo:noel-son";
 let horsLigne = false, ctx = null, maitre = null, reverb = null, actif = false, bouton = null, passer = null, legende = null;
 let coupe = (() => { try { return localStorage.getItem(CLE) === "off"; } catch { return false; } })();
@@ -126,6 +127,8 @@ function prepareLecteur() {
 }
 function morceauSuivantInterne() {
   clearTimeout(morceauT);
+  // Playlist Spotify choisie pour l'ambiance : c'est elle qui joue (lecteur en bas à droite).
+  if (spotify.playlist("noel")) { lecteur?.pause(); if (legende) legende.hidden = true; return; }
   if (!actif) return;
   prepareLecteur();
   if (!ordre.length) ordre = melange();
@@ -298,7 +301,8 @@ export function ambiance(on) {
     legende = document.createElement("div"); legende.className = "noel-legende"; legende.hidden = true;
     document.body.append(bouton, passer, legende); majBouton();
   }
-  if (bouton) { bouton.hidden = !on; passer.hidden = !on; }
+  const avecSpotify = spotify.affiche("noel", on);
+  if (bouton) { bouton.hidden = !on; passer.hidden = !on || avecSpotify; }
   if (on === actif) return;
   if (!on) {
     actif = false; clearTimeout(morceauT); clearTimeout(feuT);

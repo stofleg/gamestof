@@ -2097,7 +2097,7 @@ body.in-live #actionRowInGame #btnPause { display: none !important; }
 /* Halloween : deux morts-vivants à la place du squelette qui danse (le pendu reste) */
 body.theme-halloween::before {
   right: 1%; bottom: 0; width: 300px; height: 197px;
-  background: url("zombies.svg?v=509") no-repeat center bottom / contain;
+  background: url("zombies.svg?v=510") no-repeat center bottom / contain;
   filter: drop-shadow(0 0 6px rgba(120,200,90,.25));
   transform-origin: 50% 100%;
   animation: hw-zombies 5s ease-in-out infinite alternate;
@@ -2317,6 +2317,19 @@ body.theme-noel main { position: relative; z-index: 2; padding-top: 30px; }
   background: rgba(10,27,48,.72); padding: 5px 10px; border-radius: 8px; }
 .noel-legende small { opacity: .75; }
 .noel-son[hidden], .noel-legende[hidden] { display: none; }
+/* lecteur Spotify des ambiances (spotify.js) : au-dessus des boutons de son, repliable (la musique continue) */
+.spotify-lecteur { position: fixed; right: 12px; bottom: 62px; z-index: 40; width: min(340px, calc(100vw - 24px)); height: 80px;
+  border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 2px #e8c35a, 0 6px 18px rgba(0,0,0,.45); background: #121212;
+  transition: transform .3s ease, opacity .3s ease; }
+.spotify-lecteur.sp-nohell { box-shadow: 0 0 0 2px #b3121f, 0 0 18px rgba(255,60,0,.35), 0 6px 18px rgba(0,0,0,.55); }
+.spotify-lecteur iframe { display: block; border: 0; }
+.spotify-lecteur.replie { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
+.noel-son.spotify-bascule { right: 60px; }
+@media (prefers-reduced-motion: reduce) { .spotify-lecteur { transition: none; } }
+@media (max-width: 700px) {
+  .spotify-lecteur { bottom: 48px; right: 6px; width: calc(100vw - 12px); }
+  .noel-son.spotify-bascule { right: 44px; }
+}
 
 /* panneaux : cartes crème bordées de rouge */
 body.theme-noel .info-bar,

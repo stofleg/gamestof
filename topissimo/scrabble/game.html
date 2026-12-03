@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="game.css?v=509">
-<link rel="stylesheet" href="game-desktop.css?v=509">
-<link rel="stylesheet" href="game-mobile.css?v=509">
+<link rel="stylesheet" href="game.css?v=510">
+<link rel="stylesheet" href="game-desktop.css?v=510">
+<link rel="stylesheet" href="game-mobile.css?v=510">
 </head>
 <body>
 <script>
@@ -266,6 +266,12 @@
         <option value="nohell">Thème No Hell ! 🤘</option>
       </select>
     </div>
+    <div class="setting" id="spotifyReglages" style="display:none">
+      <label for="optSpotifyNoel" style="margin-bottom:6px">Playlists Spotify des ambiances</label>
+      <input type="url" id="optSpotifyNoel" placeholder="Lien de la playlist Noël 🎄" autocomplete="off" style="width:100%;margin-bottom:6px">
+      <input type="url" id="optSpotifyNohell" placeholder="Lien de la playlist No Hell ! 🤘" autocomplete="off" style="width:100%">
+      <small class="muted" style="display:block;margin-top:4px">Dans Spotify : ⋯ → Partager → Copier le lien de la playlist. Vide = musique intégrée. Gardé sur cet appareil.</small>
+    </div>
     <div class="setting" style="display:block">
       <label for="optChronoType" style="margin-bottom:6px">Type de chrono</label>
       <select id="optChronoType" style="width:100%">
@@ -423,6 +429,6 @@
   </div>
 </div>
 
-<script type="module" src="game.js?v=509"></script>
+<script type="module" src="game.js?v=510"></script>
 </body>
 </html>

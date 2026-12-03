@@ -10,9 +10,10 @@
 //  - Décor : braises qui montent, guirlande de flammes, paysage infernal (nohell-decor.js).
 //  Le son ne démarre qu'après une première interaction et se coupe avec 🔊/🔇 (choix mémorisé).
 // ============================================================
-import { decor, traineauPasse, CSS_DECOR } from "./nohell-decor.js?v=509";
-import { CSS_DECOR as CSS_DECOR_NOEL } from "./noel-decor.js?v=509";
-import { MORCEAUX_NOHELL } from "./nohell-morceaux.js?v=509";
+import { decor, traineauPasse, CSS_DECOR } from "./nohell-decor.js?v=510";
+import { CSS_DECOR as CSS_DECOR_NOEL } from "./noel-decor.js?v=510";
+import { MORCEAUX_NOHELL } from "./nohell-morceaux.js?v=510";
+import * as spotify from "./spotify.js?v=510";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
 const CLE = "topissimo:nohell-son";
 let ctx = null, maitre = null, actif = false, bouton = null, passer = null, legende = null;
 let coupe = (() => { try { return localStorage.getItem(CLE) === "off"; } catch { return false; } })();
@@ -54,6 +55,8 @@ function prepareLecteur() {
 }
 function morceauSuivantInterne() {
   clearTimeout(morceauT);
+  // Playlist Spotify choisie pour l'ambiance : c'est elle qui joue (lecteur en bas à droite).
+  if (spotify.playlist("nohell")) { lecteur?.pause(); if (legende) legende.hidden = true; return; }
   if (!actif || !MORCEAUX_NOHELL.length) return;
   prepareLecteur();
   if (!ordre.length) ordre = melange();
@@ -184,7 +187,8 @@ export function ambiance(on) {
     legende = document.createElement("div"); legende.className = "noel-legende"; legende.hidden = true;
     document.body.append(bouton, passer, legende); majBouton();
   }
-  if (bouton) { bouton.hidden = !on; passer.hidden = !on; if (!on && legende) legende.hidden = true; }
+  const avecSpotify = spotify.affiche("nohell", on);
+  if (bouton) { bouton.hidden = !on; passer.hidden = !on || avecSpotify; if (!on && legende) legende.hidden = true; }
   if (on === actif) return;
   if (!on) {
     actif = false; clearTimeout(morceauT);
