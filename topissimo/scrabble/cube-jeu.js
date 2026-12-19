@@ -5,13 +5,13 @@
 //  jouables. Gauche/droite quand le cube est droit ; haut/bas seulement depuis la face
 //  principale (k multiple de 8). Chaque face a un contour discret, plus foncé sur les arêtes sans passage.
 // ============================================================
-import { Dictionary } from "./dictionary.js?v=510";
-import { LETTER_BAG, drawForDuplicate, bagTotalVowels, bagTotalConsonants, letterValue } from "./engine.js?v=510";
+import { Dictionary } from "./dictionary.js?v=511";
+import { LETTER_BAG, drawForDuplicate, bagTotalVowels, bagTotalConsonants, letterValue } from "./engine.js?v=511";
 import {
   FACES, NOM_FACE, BONUS_CUBE, LIGNES, ligneDe, voisin, rangLigne, PIVOTS, cheminFaces,
   cubeVide, appliqueCoup, casesDuCoup, positionCoup, scoreCube, topCube, sacCube, JEUX_CUBE, coupRegleCube,
-} from "./cube.js?v=510";
-import * as noel from "./noel.js?v=510";
+} from "./cube.js?v=511";
+import * as noel from "./noel.js?v=511";
 
 const $ = id => document.getElementById(id);
 const TEMPS = 240;   // 4 minutes par coup
@@ -364,8 +364,12 @@ async function finCoup(statut, joue = null) {
   infos();
   const lib = `<span class="top">✅ Top : <b>${mv.word}</b> — ${top.score} pts, ${positionCoup(mv)}${top.isotops > 1 ? ` (${top.isotops} isotops)` : ""}</span>`;
   message(statut === "top" ? `${lib}Bravo, tu as trouvé le top !` : `${lib}${statut === "timeout" ? "⏱ Temps écoulé" : "Top révélé"} — tu marques ${score} pts${S.best ? ` (${S.best.word})` : ""}.`, statut === "top" ? "ok" : "");
-  // la vue montre le top (sur une arête s'il est à cheval sur deux faces)
-  await voir(S.topCells.map(cs => cs[0]));
+  // la vue montre le top (sur une arête s'il est à cheval sur deux faces). Top raté : le cube
+  // bascule toujours sur sa face, bien de face, même si elle était déjà visible de biais.
+  const parFace = {};
+  S.topCells.forEach(cs => { parFace[cs[0]] = (parFace[cs[0]] || 0) + 1; });
+  const faces = Object.keys(parFace).sort((a, b) => parFace[b] - parFace[a]);   // la face qui porte le plus de lettres d'abord
+  await voir(faces, statut !== "top" && faces.length === 1);
   S.cursor = null;
   dessine();
   setTimeout(() => { if (!S.pause && S.entreCoups) nouveauCoup(); }, statut === "top" ? 600 : 1500);
