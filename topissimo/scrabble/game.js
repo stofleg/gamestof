@@ -30,19 +30,19 @@ import {
   setLetterValues, letterValue, valuesFor, bagFor, isCrossingCell, wordHiddenCount,
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
-  geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT } from "./engine.js?v=513";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=513";
-import * as cubeVue from "./cube-vue.js?v=513";
-import { icosaedre } from "./icosaedre.js?v=513";
-import { Dictionary } from "./dictionary.js?v=513";
-import * as invasion from "./araignees.js?v=513";
-import { REGLES, afficheRegles } from "./regles.js?v=513";
-import * as sonHalloween from "./halloween-son.js?v=513";
-import * as noel from "./noel.js?v=513";
-import * as nohell from "./nohell.js?v=513";
-import * as spotify from "./spotify.js?v=513";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=513";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=513";
+  geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT } from "./engine.js?v=514";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=514";
+import * as cubeVue from "./cube-vue.js?v=514";
+import { icosaedre } from "./icosaedre.js?v=514";
+import { Dictionary } from "./dictionary.js?v=514";
+import * as invasion from "./araignees.js?v=514";
+import { REGLES, afficheRegles } from "./regles.js?v=514";
+import * as sonHalloween from "./halloween-son.js?v=514";
+import * as noel from "./noel.js?v=514";
+import * as nohell from "./nohell.js?v=514";
+import * as spotify from "./spotify.js?v=514";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=514";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=514";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -98,7 +98,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v513";
+const BUILD_VERSION = "garenna-v514";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -787,6 +787,7 @@ function renderClavierConsonnes() {
 
 function renderRack() {
   renderClavierConsonnes();
+  if (currentMode().voyelles && state.started) renderBag();   // consonnes posées : le sac suit la saisie
   const div = $("#rack");
   // Taille du chevalet pour le calibrage des jetons sur mobile : on prend la
   // taille MAX du mode (7/8/9), constante toute la partie, et JAMAIS le nombre
@@ -1418,14 +1419,25 @@ function renderBag() {
   const allLetters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   const consonnes = allLetters.filter(l => !VOYELLES_SET.includes(l));
   const ordered = [...VOYELLES_SET, ...consonnes, "?"];
-  const total = Object.values(counts).reduce((a, n) => a + (n > 0 ? n : 0), 0);
-  $("#bagCount").textContent = total;
+  // Voyelles : les consonnes posées dans le coup en cours (hors chevalet) sortent du sac tout
+  // de suite : leur jeton change de couleur et son nombre baisse (une consonne épuisée prend un joker).
+  const enJeu = {};
+  if (consonnesLimitees() && !state.prepared && !state.isPuzzle) {
+    for (const p of state.pending) {
+      if (p.rackId != null || VOWELS_NO_Y.has(p.letter)) continue;
+      if ((counts[p.letter] || 0) - (enJeu[p.letter] || 0) > 0) enJeu[p.letter] = (enJeu[p.letter] || 0) + 1;
+      else enJeu["?"] = (enJeu["?"] || 0) + 1;
+    }
+  }
+  const total = Object.values(counts).reduce((a, n) => a + (n > 0 ? n : 0), 0) - Object.values(enJeu).reduce((a, n) => a + n, 0);
+  $("#bagCount").textContent = Math.max(0, total);
   const picking = !!state._drawPhase;   // tirage manuel : les jetons du sac sont cliquables
   $("#bagTiles").innerHTML = ordered.map(l => {
-    const n = counts[l] || 0;
-    if (n <= 0) return "";   // jamais de compteur négatif (double-décompte transitoire)
+    const k = enJeu[l] || 0, n = Math.max(0, (counts[l] || 0) - k);
+    if (n <= 0 && !k) return "";   // jamais de compteur négatif (double-décompte transitoire)
     const cls = ["bag-chip"];
     if (l === "?") cls.push("joker");
+    if (k) cls.push("en-jeu");
     if (n === 1) cls.push("low");
     if (picking) cls.push("pickable");
     const attr = picking ? ` data-pick="${l}" role="button" tabindex="0"` : "";
@@ -7013,7 +7025,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=513`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=514`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
