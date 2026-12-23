@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=527";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=527";
-import * as cubeVue from "./cube-vue.js?v=527";
-import { icosaedre } from "./icosaedre.js?v=527";
-import { Dictionary } from "./dictionary.js?v=527";
-import * as invasion from "./araignees.js?v=527";
-import { REGLES, afficheRegles } from "./regles.js?v=527";
-import * as sonHalloween from "./halloween-son.js?v=527";
-import * as noel from "./noel.js?v=527";
-import * as nohell from "./nohell.js?v=527";
-import * as spotify from "./spotify.js?v=527";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=527";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=527";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=528";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=528";
+import * as cubeVue from "./cube-vue.js?v=528";
+import { icosaedre } from "./icosaedre.js?v=528";
+import { Dictionary } from "./dictionary.js?v=528";
+import * as invasion from "./araignees.js?v=528";
+import { REGLES, afficheRegles } from "./regles.js?v=528";
+import * as sonHalloween from "./halloween-son.js?v=528";
+import * as noel from "./noel.js?v=528";
+import * as nohell from "./nohell.js?v=528";
+import * as spotify from "./spotify.js?v=528";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=528";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=528";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v527";
+const BUILD_VERSION = "garenna-v528";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -7161,7 +7161,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=527`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=528`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
@@ -7763,7 +7763,7 @@ async function restorePausedPrepared(preparedId) {
     state._coupPerdu = tournoiNoel && !s.pauseMort;
     if (state._coupPerdu) {
       const txt = document.querySelector("#pauseModal .content p");
-      if (txt) txt.textContent = "Tu as quitté la page en plein coup : ce coup est perdu. Ton meilleur mot est compté, avec le temps maximum. La partie continuera au coup suivant.";
+      if (txt) txt.textContent = "Tu as quitté la partie en plein coup : c'est comme si tu avais cliqué sur « Voir le top ». Le top s'affiche, ton meilleur mot est compté et le temps maximum du coup est ajouté. La prochaine fois, appuie plutôt sur ⏸ Pause : tu ne perdras rien.";
     }
     if (s.pauseMort) majModalePauseMort();   // le coup suivant sera tiré à la reprise
     else if (!computeTop()) state._topPending = true;   // dico pas encore prêt → recalcul différé
@@ -7929,7 +7929,7 @@ function resumeGame() {
   $("#pauseModal").hidden = true;
   clearSavedTraining();
   if (entreCoups) nextMove();   // tournoi de la Mort : la pause tombait entre deux coups
-  if (state._coupPerdu) { state._coupPerdu = false; revealTop(); }   // Noël : meilleur essai + temps maximum, puis coup suivant
+  if (state._coupPerdu) { state._coupPerdu = false; showFeedback("", "—"); revealTop(); }   // Noël : meilleur essai + temps maximum, puis coup suivant
 }
 
 // Anti-rechargement en TOURNOI : une partie pré-tirée en cours n'est pas
@@ -7954,6 +7954,9 @@ window.addEventListener("beforeunload", (e) => {
   if (state.prepared && !(tournoiNoel && state._entreCoups) && state.started && state.chronoFinal == null && !state.isPuzzle && !state.live && !state.paused) {
     e.preventDefault();
     e.returnValue = "";   // déclenche la confirmation native du navigateur
+    // Le texte de cette confirmation est imposé par le navigateur : si le joueur reste, on lui rappelle la règle.
+    if (tournoiNoel) setTimeout(() => flashFeedback("info", "Quitter = « Voir le top ». Préfère ⏸ Pause !",
+      "Quitter en plein coup revient à « Voir le top » : meilleur mot compté, temps maximum."), 300);
     return "";
   }
 });
@@ -8026,7 +8029,7 @@ window.addEventListener("popstate", () => {
     return;
   }
   if (confirm(state.topsping ? "Quitter TopSping ? Le coup en cours comptera comme raté (tu reprendras au coup suivant)."
-    : tournoiNoel ? "Quitter en plein coup ? Ce coup sera perdu (ton meilleur mot est compté, avec le temps maximum). Pour ne rien perdre, demande une pause."
+    : tournoiNoel ? "Quitter en plein coup ? Ce sera comme « Voir le top » : ton meilleur mot est compté, avec le temps maximum du coup. Mieux vaut annuler et appuyer sur Pause : tu ne perdras rien."
     : "Quitter la partie en cours ? Elle ne sera pas enregistrée.")) {
     _allowBack = true;
     history.go(-2);
