@@ -29,6 +29,9 @@
   .nl-carte { background: rgba(12,28,48,.9); border: 1px solid #c9a23f; border-radius: 14px; padding: 18px;
     margin-bottom: 18px; color: #f6eedb; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
   body.theme-nohell .nl-carte { background: rgba(22,10,10,.9); border-color: #8a1c1c; }
+  .nl-amb-titre { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  /* bouton son de l'ambiance : dans la carte (pas sur l'illustration), sur fond jaune */
+  #nlSon .noel-son { position: static; width: 40px; height: 40px; font-size: 18px; background: #ffd23f; color: #002e44; box-shadow: 0 0 0 2px #fff6c8, 0 3px 8px rgba(0,0,0,.35); }
   .nl-carte h2 { font: 600 1.2rem 'Lora', serif; margin: 0 0 12px; color: #ffd36b; }
   body.theme-nohell .nl-carte h2 { color: #ff8a5c; }
   .nl-onglets { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
@@ -142,7 +145,7 @@
     </section>
 
     <section class="nl-carte">
-      <h2>🎵 Ton ambiance</h2>
+      <h2 class="nl-amb-titre"><span>🎵 Ton ambiance</span><span class="nl-son" id="nlSon"></span></h2>
       <div class="nl-ambiances">
         <button type="button" class="nl-amb" data-amb="noel"><span class="ico">🎄</span><span><b>Noël</b><small>Neige, feu de cheminée, chants de Noël, et le traîneau à chaque scrabble.</small></span></button>
         <button type="button" class="nl-amb" data-amb="nohell"><span class="ico">🤘</span><span><b>No Hell !</b><small>Noël version metal : guitares saturées, braises, père Noël en blouson clouté.</small></span></button>

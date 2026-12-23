@@ -33,6 +33,8 @@ function choisitAmbiance(amb, memorise = true) {
   if (memorise) try { localStorage.setItem(CLE_AMBIANCE, amb); } catch {}
   noel.ambiance(amb === "noel"); nohell.ambiance(amb === "nohell");
   document.querySelectorAll(".nl-amb").forEach(b => { b.classList.toggle("actif", b.dataset.amb === amb); b.setAttribute("aria-pressed", String(b.dataset.amb === amb)); });
+  // bouton son de l'ambiance rangé dans la carte « Ton ambiance » (il ne flotte pas sur les personnages)
+  document.querySelectorAll("body > .noel-son").forEach(b => $("nlSon").append(b));
   const id = idPlaylist(PLAYLISTS[amb]);
   const zone = $("nlSpotify");
   if (zone.dataset.id === id) return;

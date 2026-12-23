@@ -2426,6 +2426,7 @@ body.theme-nohell.grille-sombre .board-cube .cube-face { background: #0d0a0b; }
 .sons-ligne { display: flex; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
 .sons-ligne:not(:has(.noel-son:not([hidden]))) { display: none; }
 .sons-ligne .noel-son { position: static; }
+.sons-ligne .noel-son, .sons-ligne .noel-son.nh-son { background: #ffd23f; color: #002e44; }   /* bien visibles : fond jaune */
 /* DupliJeu peint un fond blanc sous la grille : pas sous le cube (il flotte dans la scène). */
 body.theme-duplijeu .board.board-cube { background: transparent; box-shadow: none; }
 /* Tournoi de Noël (Noël ou No Hell ! + DupliJeu) : badge, étoile et flèches du cube au style DupliJeu. */
