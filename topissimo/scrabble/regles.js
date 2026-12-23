@@ -157,6 +157,12 @@ export const REGLES = {
       ];
     },
   },
+  // Tournoi de Noël : la grille cube sans en-tête ni détails (la surprise se découvre en jouant)
+  cube_noel: {
+    sansEntete: true,
+    get illustration() { return REGLES.cube.illustration; },
+    get points() { const p = REGLES.cube.points; return [p[0], p[1], p[3]]; },
+  },
   puzzle: {
     titre: "Grille puzzle 🧩",
     sansPied: true,
@@ -179,9 +185,9 @@ export function afficheRegles(cle, titre = null, origine = null, retour = null, 
   return new Promise(ok => {
     const fond = document.createElement("div");
     fond.className = "regles-fond";
-    fond.innerHTML = `<div class="regles-boite" role="dialog" aria-modal="true" aria-labelledby="reglesTitre">
-        <div class="regles-sur">${titre ? "Le tournoi de la Mort" : "Formule superoriginale"}</div>
-        <h2 id="reglesTitre">${titre || r.titre}${origine ? ` <small class="regles-origine">${origine}</small>` : ""}</h2>
+    fond.innerHTML = `<div class="regles-boite" role="dialog" aria-modal="true" ${r.sansEntete ? 'aria-label="Règles"' : 'aria-labelledby="reglesTitre"'}>
+        ${r.sansEntete ? "" : `<div class="regles-sur">${titre ? "Le tournoi de la Mort" : "Formule superoriginale"}</div>
+        <h2 id="reglesTitre">${titre || r.titre}${origine ? ` <small class="regles-origine">${origine}</small>` : ""}</h2>`}
         ${r.illustration || ""}
         <ul>${r.points.map(p => `<li>${p}</li>`).join("")}</ul>
         ${r.sansPied ? "" : '<p class="regles-pied">Le reste : règles habituelles du topping.</p>'}

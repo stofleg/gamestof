@@ -2639,3 +2639,6 @@ body.theme-nohell .dict-modal-ext { color: #ff8a00; }
 body.theme-nohell .btn.active { color: #1a1416; }
 body.theme-nohell.in-review .review-panel { background: #1b1517; }   /* le mobile la remet en blanc */
 .nh-nuage { filter: blur(8px); }
+
+/* Tournoi de Noël : interface épurée (ni titre de formule, ni réglages, ni bouton de retour) */
+body.tournoi-noel #gameTitle, body.tournoi-noel #btnSettings, body.tournoi-noel #btnHome, body.tournoi-noel #btnBackToTournament { display: none !important; }

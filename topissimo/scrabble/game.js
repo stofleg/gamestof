@@ -1983,6 +1983,7 @@ async function majTitresMort(tournamentId) {
       if (titresMort) try { const l = JSON.parse(localStorage.getItem("topissimo:tournoisMort") || "[]"); if (!l.includes(String(tournamentId))) localStorage.setItem("topissimo:tournoisMort", JSON.stringify([...l, String(tournamentId)].slice(-20))); } catch {}
     } catch { /* titres d'origine */ }
   }
+  document.body.classList.toggle("tournoi-noel", tournoiNoel);   // interface épurée (titre, ⚙️, retour masqués)
   applyColorTheme();                                          // thème Halloween imposé
   // Joueur du club dans le tournoi de la Mort : « ← Tournoi » ramène à la page du tournoi.
   const home = document.getElementById("btnHome");
@@ -4019,6 +4020,7 @@ function optimiseDeJoker() {
 
 /** Clé des règles à afficher : Joker payant d'avant la règle du reliquat → ancien texte. */
 function cleRegles(cle) {
+  if (cle === "cube" && tournoiNoel) return "cube_noel";
   return cle === "jokerpayant" && state.prepared && !state.prepared.moves?.[0]?._jokerReliquat ? "jokerpayant_ancien" : cle;
 }
 function effJoker() { return state.settings.withJoker || !!currentMode().jokerPays || !!currentMode().jokerForce; }

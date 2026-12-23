@@ -31,7 +31,7 @@
           (localStorage.getItem("currentScope") === "noel" || (tid && noel.indexOf(String(tid)) >= 0))) {
         var amb = localStorage.getItem("topissimo:ambiance-noel") === "nohell" ? "nohell" : "noel";
         var b = document.body.classList;
-        b.add("theme-duplijeu", "theme-" + amb);
+        b.add("theme-duplijeu", "theme-" + amb, "tournoi-noel");
         var g = localStorage.getItem("topissimo:grille-sombre");
         if (amb === "nohell" && (g === "1" || (g == null && matchMedia("(prefers-color-scheme: dark)").matches))) b.add("grille-sombre");
       }
