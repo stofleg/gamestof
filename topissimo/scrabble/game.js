@@ -5229,6 +5229,9 @@ async function initGame() {
   hideFeedback();
   if (bloqueMortMobile()) return;
   if (currentMode().cube) { await proposeAmbianceNoel(); await proposeGrilleSombre(); }
+  // Tournoi de Noël : le cadeau a été ouvert sur la page du tournoi → le cube se déballe tout de
+  // suite (la surprise), puis viennent les règles ; « Démarrer » lance ensuite la partie.
+  if (tournoiNoel && PREPARED_ID && cadeauEmballe()) { await new Promise(r => setTimeout(r, 600)); await ouvreCadeau(); }
   // Partie de tournoi à formule particulière : la fenêtre des règles s'ouvre dès
   // l'arrivée, AVANT « Démarrer ». On peut revenir au tournoi sans jouer, ou fermer
   // la fenêtre puis cliquer sur « Démarrer » (elle ne se rouvre pas au départ).
