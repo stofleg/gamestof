@@ -2100,7 +2100,7 @@ body.in-live #actionRowInGame #btnPause { display: none !important; }
 /* Halloween : deux morts-vivants à la place du squelette qui danse (le pendu reste) */
 body.theme-halloween::before {
   right: 1%; bottom: 0; width: 300px; height: 197px;
-  background: url("zombies.svg?v=522") no-repeat center bottom / contain;
+  background: url("zombies.svg?v=523") no-repeat center bottom / contain;
   filter: drop-shadow(0 0 6px rgba(120,200,90,.25));
   transform-origin: 50% 100%;
   animation: hw-zombies 5s ease-in-out infinite alternate;
@@ -2666,3 +2666,15 @@ body.tournoi-noel #btnNextGame { display: none !important; }
 /* Tournoi de Noël : ni partage ni annotations ; « Revoir » grisé jusqu'à la fin de la partie */
 body.tournoi-noel #btnShare, body.tournoi-noel #btnAnnotate { display: none !important; }
 body.tournoi-noel #btnReview:disabled { opacity: .4; filter: grayscale(1); cursor: not-allowed; }
+/* Tournoi de Noël : petits boutons 🔀 / A→Z à côté du tirage, sans décentrer le chevalet */
+.rack-outil { display: none; }
+body.tournoi-noel .rack-row { position: relative; }
+body.tournoi-noel .rack-outil { display: grid; place-items: center; position: absolute; left: calc(100% + 10px); width: 44px; height: 30px; padding: 0; border: 0; border-radius: 999px;
+  background: #ffd23f; color: #002e44; font: 700 12px/1 Inter, sans-serif; cursor: pointer; box-shadow: 0 0 0 1.5px #e8c35a, 0 3px 8px rgba(0,0,0,.4); touch-action: manipulation; }
+body.tournoi-noel .rack-outil:active { transform: scale(.92); }
+body.tournoi-noel .ro-melange { bottom: calc(50% + 4px); font-size: 15px; }
+body.tournoi-noel .ro-alpha { top: calc(50% + 4px); }
+@media (max-width: 700px) {   /* téléphone : le tirage prend toute la largeur → dans les coins, sous le cube */
+  body.tournoi-noel .rack-outil { top: auto; bottom: calc(100% + 50px); left: 8px; width: 46px; height: 34px; z-index: 45; }
+  body.tournoi-noel .rack-outil.ro-alpha { left: auto; right: 8px; }
+}

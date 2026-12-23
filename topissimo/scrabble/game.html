@@ -25,9 +25,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="game.css?v=522">
-<link rel="stylesheet" href="game-desktop.css?v=522">
-<link rel="stylesheet" href="game-mobile.css?v=522">
+<link rel="stylesheet" href="game.css?v=523">
+<link rel="stylesheet" href="game-desktop.css?v=523">
+<link rel="stylesheet" href="game-mobile.css?v=523">
 </head>
 <body>
 <script>
@@ -88,6 +88,8 @@
         <div class="board" id="board"></div>
         <div class="rack-row">
           <div class="rack" id="rack"></div>
+          <button type="button" class="rack-outil ro-melange" id="btnMelange" title="Mélanger les lettres (touche 1)" aria-label="Mélanger les lettres">🔀</button>
+          <button type="button" class="rack-outil ro-alpha" id="btnAlpha" title="Remettre dans l'ordre alphabétique (touche 2)" aria-label="Remettre les lettres dans l'ordre alphabétique">A→Z</button>
         </div>
         <div class="clavier-consonnes" id="clavierConsonnes" hidden></div>
       </div>
@@ -458,6 +460,6 @@
   </div>
 </div>
 
-<script type="module" src="game.js?v=522"></script>
+<script type="module" src="game.js?v=523"></script>
 </body>
 </html>

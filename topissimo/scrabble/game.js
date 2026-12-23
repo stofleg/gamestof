@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=522";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=522";
-import * as cubeVue from "./cube-vue.js?v=522";
-import { icosaedre } from "./icosaedre.js?v=522";
-import { Dictionary } from "./dictionary.js?v=522";
-import * as invasion from "./araignees.js?v=522";
-import { REGLES, afficheRegles } from "./regles.js?v=522";
-import * as sonHalloween from "./halloween-son.js?v=522";
-import * as noel from "./noel.js?v=522";
-import * as nohell from "./nohell.js?v=522";
-import * as spotify from "./spotify.js?v=522";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=522";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=522";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=523";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=523";
+import * as cubeVue from "./cube-vue.js?v=523";
+import { icosaedre } from "./icosaedre.js?v=523";
+import { Dictionary } from "./dictionary.js?v=523";
+import * as invasion from "./araignees.js?v=523";
+import { REGLES, afficheRegles } from "./regles.js?v=523";
+import * as sonHalloween from "./halloween-son.js?v=523";
+import * as noel from "./noel.js?v=523";
+import * as nohell from "./nohell.js?v=523";
+import * as spotify from "./spotify.js?v=523";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=523";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=523";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v522";
+const BUILD_VERSION = "garenna-v523";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -7143,7 +7143,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=522`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=523`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
@@ -8709,6 +8709,11 @@ if (_btnVal) _btnVal.onclick = () => {
 // Sur mobile, le clic sur la grille ne renvoie plus les lettres (évite les
 // annulations accidentelles) → ce bouton est le moyen d'annuler / ranger.
 let _cancelLastTap = 0;
+// Petits boutons à côté du tirage (tournoi de Noël) : mélanger / ordre alphabétique
+for (const [id, action] of [["#btnMelange", shuffleRack], ["#btnAlpha", restoreRackSort]]) {
+  const b = $(id);
+  if (b) b.onclick = () => { b.blur(); if (state.started && !state.paused) action(); };   // blur : Entrée reste au jeu
+}
 const _btnCancel = $("#btnCancel");
 if (_btnCancel) _btnCancel.onclick = () => {
   if (!state.started) return;
