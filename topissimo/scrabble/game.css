@@ -2100,7 +2100,7 @@ body.in-live #actionRowInGame #btnPause { display: none !important; }
 /* Halloween : deux morts-vivants à la place du squelette qui danse (le pendu reste) */
 body.theme-halloween::before {
   right: 1%; bottom: 0; width: 300px; height: 197px;
-  background: url("zombies.svg?v=529") no-repeat center bottom / contain;
+  background: url("zombies.svg?v=530") no-repeat center bottom / contain;
   filter: drop-shadow(0 0 6px rgba(120,200,90,.25));
   transform-origin: 50% 100%;
   animation: hw-zombies 5s ease-in-out infinite alternate;
@@ -2428,6 +2428,9 @@ body.theme-nohell.grille-sombre .board td.dw, body.theme-nohell.grille-sombre .b
 body.theme-nohell.grille-sombre .board td.tw { background-color: var(--bonus-tw); }
 body.theme-nohell.grille-sombre .board-cube .cube-face { background: #0d0a0b; }
 body.theme-nohell.grille-sombre .board-cube .cadre-top { border-color: #ffd23f; }   /* cadre du top : bleu nuit invisible sur noir */
+/* case de départ : l'étoile de l'ambiance ne doit pas cacher le curseur */
+body.theme-noel .board td.center.cursor.dir-h::before, body.theme-nohell:not(.grille-sombre) .board td.center.cursor.dir-h::before { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><polygon points='7,7 58,7 93,50 58,93 7,93' fill='none' stroke='%23000000' stroke-width='11' stroke-linejoin='round'/></svg>"); background-size: 100% 100%; inset: 0; animation: none; filter: none; }
+body.theme-noel .board td.center.cursor.dir-v::before, body.theme-nohell:not(.grille-sombre) .board td.center.cursor.dir-v::before { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><polygon points='7,7 93,7 93,58 50,93 7,58' fill='none' stroke='%23000000' stroke-width='11' stroke-linejoin='round'/></svg>"); background-size: 100% 100%; inset: 0; animation: none; filter: none; }
 /* curseur jaune liseré de sombre (noir, il disparaissait sur la grille noire) */
 body.theme-nohell.grille-sombre .board td.cursor.dir-h::before { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><g fill='none' stroke-linejoin='round'><polygon points='10,10 58,10 90,50 58,90 10,90' stroke='%231a0d0d' stroke-width='20'/><polygon points='10,10 58,10 90,50 58,90 10,90' stroke='%23ffd23f' stroke-width='11'/></g></svg>"); }
 body.theme-nohell.grille-sombre .board td.cursor.dir-v::before { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><g fill='none' stroke-linejoin='round'><polygon points='10,10 90,10 90,58 50,90 10,58' stroke='%231a0d0d' stroke-width='20'/><polygon points='10,10 90,10 90,58 50,90 10,58' stroke='%23ffd23f' stroke-width='11'/></g></svg>"); }
