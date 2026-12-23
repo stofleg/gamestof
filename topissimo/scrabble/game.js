@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=525";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=525";
-import * as cubeVue from "./cube-vue.js?v=525";
-import { icosaedre } from "./icosaedre.js?v=525";
-import { Dictionary } from "./dictionary.js?v=525";
-import * as invasion from "./araignees.js?v=525";
-import { REGLES, afficheRegles } from "./regles.js?v=525";
-import * as sonHalloween from "./halloween-son.js?v=525";
-import * as noel from "./noel.js?v=525";
-import * as nohell from "./nohell.js?v=525";
-import * as spotify from "./spotify.js?v=525";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=525";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=525";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=526";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=526";
+import * as cubeVue from "./cube-vue.js?v=526";
+import { icosaedre } from "./icosaedre.js?v=526";
+import { Dictionary } from "./dictionary.js?v=526";
+import * as invasion from "./araignees.js?v=526";
+import { REGLES, afficheRegles } from "./regles.js?v=526";
+import * as sonHalloween from "./halloween-son.js?v=526";
+import * as noel from "./noel.js?v=526";
+import * as nohell from "./nohell.js?v=526";
+import * as spotify from "./spotify.js?v=526";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=526";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=526";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v525";
+const BUILD_VERSION = "garenna-v526";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -3490,6 +3490,8 @@ function placeTopAndAdvance(playerScore, playedWord = null, playedScore = null, 
   state.moveNo++;
   if (state.prepared) state.preparedIdx++;
   if (partieMortEnCours()) saveTrainingState();   // tournoi de la Mort : progression enregistrée
+  state._entreCoups = true;
+  if (noelEnCours()) saveTrainingState();         // tournoi de Noël : enregistré à chaque coup
   renderInfo();
   // Redessiner la grille immédiatement : indispensable pour le DERNIER coup, où
   // nextMove() enchaîne directement sur endGame() (modale) sans passer par le
@@ -3730,6 +3732,8 @@ function nextMove() {
       setTimeout(() => { if (state._topPending && computeTop()) { state._topPending = false; showLastTopFeedback(); } }, 0);
     }
     startMoveTimer();
+    state._entreCoups = false;
+    if (state.preparedIdx === 0 && noelEnCours()) saveTrainingState();   // Noël : la partie est commencée
     showLastTopFeedback();
     ensureCursorOnFreeCell();
     return;
@@ -7150,7 +7154,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=525`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=526`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
@@ -7493,6 +7497,10 @@ function isSuperAdminSession() {
     && localStorage.getItem("topissimo:superadmin") === "1";
 }
 
+/** Partie du tournoi de Noël en train de se jouer (à enregistrer au fil de l'eau). */
+const noelEnCours = () => tournoiNoel && !!state.prepared && state.started && state.chronoFinal == null
+  && !state.paused && !state.abandoned && !state.isPuzzle && !state.live && !review.active
+  && state.preparedIdx < (state.prepared.moves?.length || 0);
 function saveTrainingState() {
   if (state.isPuzzle || state.live) return;
   if (state.topsping) return;   // TopSping : sauvegarde propre, à chaque coup (tsSauve)   // puzzles non persistés ; entraînement ET tournoi le sont
@@ -7522,12 +7530,14 @@ function saveTrainingState() {
       settings: state.settings,
       chronoElapsed: state._pauseInfo?.elapsed ?? elapsedSeconds(),
       chronoPenalty: state.chronoPenalty,
-      moveTimeLeft: state._pauseInfo?.moveTimeLeft ?? state.moveTimeLeft,
+      moveTimeLeft: state._pauseInfo?.moveTimeLeft ?? (tournoiNoel ? Math.max(1, state.moveTimeLeft || 0) : state.moveTimeLeft),
+      moveInvalidCount: state.moveInvalidCount || 0, moveMaxPlaced: state.moveMaxPlaced || 0,
       // Contexte tournoi (partie pré-tirée) : pour restaurer au bon coup à la reprise.
       isPrepared: !!state.prepared,
       preparedId: state.prepared ? state.prepared.id : null,
       preparedIdx: state.preparedIdx,
-      pauseMort: !!state._pauseInfo?.entreCoups,   // tournoi de la Mort : pause prise entre deux coups
+      // pause prise entre deux coups (tournois de la Mort et de Noël) : on reprend au tirage suivant
+      pauseMort: !!state._pauseInfo?.entreCoups || (noelEnCours() && !!state._entreCoups),
       tid: TOURNAMENT_ID || null,
       savedAt: Date.now(),
     };
@@ -7540,7 +7550,16 @@ function saveTrainingState() {
     // réseau peut ne pas aboutir si l'appareil se verrouille juste après).
     if (state.prepared && window._sb && !isSuperAdminSession()) {
       const pid = +(localStorage.getItem("currentPlayerId") || 0);
-      if (pid) state._pauseSync = window._sb.from("prepared_game_results").upsert(
+      const cleSrv = preparedKey(state.prepared.id) + ":srv";
+      const idPartie = state.prepared.id, tot = state.totalScore || 0, neg = state.sumNeg || 0;
+      // Noël : un enregistrement par coup → l'un après l'autre, pour qu'un ancien n'écrase pas le dernier.
+      if (pid && tournoiNoel) state._pauseSync = Promise.resolve(state._pauseSync).catch(() => {}).then(() =>
+        window._sb.from("prepared_game_results").upsert(
+          { prepared_game_id: idPartie, player_id: pid, paused: snapshot, total_score: tot, sum_neg: neg,
+            total_time_seconds: snapshot.chronoElapsed || 0 }, { onConflict: "prepared_game_id,player_id" })
+      ).then(({ error }) => { if (error) console.error("Enregistrement du coup KO:", error.message); else localStorage.setItem(cleSrv, "1"); })
+        .catch(e => console.error("Enregistrement du coup KO:", e?.message || e));
+      else if (pid) state._pauseSync = window._sb.from("prepared_game_results").upsert(
         // On renseigne aussi score/négatif/temps (au cas où ces colonnes seraient
         // NOT NULL) ; sans `details`, cette ligne reste HORS classement/stats.
         { prepared_game_id: state.prepared.id, player_id: pid, paused: snapshot,
@@ -7557,7 +7576,7 @@ function clearSavedTraining() {
 }
 // Efface la sauvegarde « à reprendre » d'une partie de tournoi (fin/arrêt de partie).
 function clearSuspendedPrepared(id) {
-  try { localStorage.removeItem(preparedKey(id)); } catch {}
+  try { localStorage.removeItem(preparedKey(id)); localStorage.removeItem(preparedKey(id) + ":srv"); } catch {}
 }
 
 function restorePausedTraining() {
@@ -7627,7 +7646,20 @@ async function loadPausedSnapshot(preparedId) {
     if (window._sb && pid) {
       const { data, error: errPause } = await window._sb.from("prepared_game_results")
         .select("paused, summary").eq("prepared_game_id", preparedId).eq("player_id", pid).maybeSingle();
-      if (data && data.paused) return data.paused;
+      if (data && data.paused) {
+        // Noël : en fermant la fenêtre, l'écriture en base n'aboutit pas toujours ; l'instantané de cet
+        // appareil est alors plus récent → on prend le dernier des deux.
+        if (tournoiNoel) try {
+          const l = JSON.parse(localStorage.getItem(preparedKey(preparedId)) || "null");
+          if (l && l.isPrepared && String(l.preparedId) === String(preparedId) && l.playerId === pid
+              && (l.savedAt || 0) > (data.paused.savedAt || 0)) return l;
+        } catch {}
+        return data.paused;
+      }
+      // Noël : ligne déjà enregistrée puis effacée en base (« Autoriser à rejouer ») → on repart de zéro.
+      if (!data && !errPause && tournoiNoel && !isSuperAdminSession() && localStorage.getItem(preparedKey(preparedId) + ":srv")) {
+        clearSuspendedPrepared(preparedId); return null;
+      }
       if (data && data.summary) _preparedFinishedOnServer = true;
       // Partie DÉJÀ TERMINÉE (résultat enregistré, ex. finie sur un autre appareil) :
       // plus de reprise. On purge l'instantané périmé de CET appareil (localStorage)
@@ -7692,6 +7724,12 @@ async function restorePausedPrepared(preparedId) {
     paquesRestaure(s);
     state.bestAttempt = s.bestAttempt || null;
     state.chronoPenalty = s.chronoPenalty || 0;
+    state.moveInvalidCount = s.moveInvalidCount || 0; state.moveMaxPlaced = s.moveMaxPlaced || 0;
+    const coupRepris = state.prepared?.moves?.[state.preparedIdx];
+    if (tournoiNoel && coupRepris) {   // pour la feuille de route (reliquat, tirage neuf)
+      state.currentRackFresh = !!coupRepris.freshRack; state.currentKept = coupRepris.freshRack ? "" : (coupRepris.kept || "");
+    }
+    state._entreCoups = !!s.pauseMort;
     state.started = true;
     state.paused = true;
     state._pauseInfo = s.pauseMort
@@ -7730,6 +7768,7 @@ function pauseGame({ showModal = true } = {}) {
     if (!state.started || state.chronoFinal != null || state.isPuzzle) return;
     if (state.paused) { if (showModal) $("#pauseModal").hidden = false; return; }
     state.pauseDemandee = !state.pauseDemandee;
+    state._pauseAuto = false;
     $("#btnPause")?.classList.toggle("pause-demandee", state.pauseDemandee);
     flashFeedback("info", state.pauseDemandee ? "⏸ Pause demandée" : "Pause annulée",
       state.pauseDemandee ? "Elle commencera à la fin de ce coup (top trouvé ou temps écoulé)." : "La partie continue sans pause.");
@@ -7882,7 +7921,8 @@ document.addEventListener("click", (e) => {
 window.addEventListener("beforeunload", (e) => {
   // Pas d'avertissement pour un solo (puzzle). Ni si la partie est déjà en PAUSE :
   // elle est sauvegardée « à reprendre » (on quitte sans rien perdre).
-  if (state.prepared && state.started && state.chronoFinal == null && !state.isPuzzle && !state.live && !state.paused) {
+  // Tournoi de Noël : enregistré à chaque coup et en partant → rien à perdre, pas d'avertissement.
+  if (state.prepared && !tournoiNoel && state.started && state.chronoFinal == null && !state.isPuzzle && !state.live && !state.paused) {
     e.preventDefault();
     e.returnValue = "";   // déclenche la confirmation native du navigateur
     return "";
@@ -7895,6 +7935,15 @@ window.addEventListener("beforeunload", (e) => {
 // (flouté) s'affiche ; si on a quitté l'app, la partie apparaît en « Continuer »
 // dans le tournoi.
 function autoPauseIfPlaying(showModal) {
+  if (tournoiNoel) {   // Noël : on enregistre, et la pause se prend à la fin du coup si on n'est pas revenu
+    if (!noelEnCours()) return;
+    saveTrainingState();
+    if (showModal && !state.pauseDemandee) {
+      state.pauseDemandee = state._pauseAuto = true;
+      $("#btnPause")?.classList.add("pause-demandee");
+    }
+    return;
+  }
   if (titresMort || state.topsping) return;   // tournoi de la Mort, TopSping : seule la pause demandée (bouton) existe
   if (state.started && state.chronoFinal == null && !state.isPuzzle && !state.live && !state.paused && !review.active) {
     pauseGame({ showModal });
@@ -7902,6 +7951,10 @@ function autoPauseIfPlaying(showModal) {
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) autoPauseIfPlaying(true);
+  else if (state._pauseAuto) {   // Noël : revenu avant la fin du coup → pas de pause
+    state._pauseAuto = false;
+    if (!state.paused) { state.pauseDemandee = false; $("#btnPause")?.classList.remove("pause-demandee"); }
+  }
 });
 window.addEventListener("pagehide", () => autoPauseIfPlaying(false));
 
@@ -7944,6 +7997,7 @@ window.addEventListener("popstate", () => {
     return;
   }
   if (confirm(state.topsping ? "Quitter TopSping ? Le coup en cours comptera comme raté (tu reprendras au coup suivant)."
+    : tournoiNoel ? "Quitter la partie ? Elle est enregistrée : tu reprendras à ce coup."
     : "Quitter la partie en cours ? Elle ne sera pas enregistrée.")) {
     _allowBack = true;
     history.go(-2);
