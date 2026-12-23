@@ -32,6 +32,18 @@ export function changeEssai(amb, texte) {
 /** Playlist de l'ambiance (identifiant), ou null : la musique intégrée est alors jouée. */
 export function playlist(amb) { return idPlaylist(essai(amb)) || idPlaylist(PLAYLISTS[amb]); }
 
+// Volume des effets (ho ho ho, traîneau, grelots…) : les morceaux Spotify sont mixés bien plus
+// fort que la musique intégrée, sur laquelle les effets ont été réglés. Quand Spotify joue, les
+// effets montent donc de 8 dB, puis le curseur « Effets » du lecteur (0 à 200 %, gardé dans le
+// navigateur) ajuste à l'oreille. On ne peut pas baisser Spotify pendant un effet (iframe protégée).
+const CLE_EFFETS = "topissimo:spotify-effets";
+const BOOST_SPOTIFY = Math.pow(10, 8 / 20);
+export function curseurEffets() {
+  try { const v = parseFloat(localStorage.getItem(CLE_EFFETS)); return isFinite(v) ? Math.min(2, Math.max(0, v)) : 1; } catch { return 1; }
+}
+/** Gain à appliquer aux effets de l'ambiance `amb` (1 = niveau réglé pour la musique intégrée). */
+export function niveauEffets(amb) { return playlist(amb) ? BOOST_SPOTIFY * curseurEffets() : 1; }
+
 let panneau = null, bascule = null, actuelle = null;
 const ouvertParDefaut = () => !matchMedia("(max-width: 700px)").matches;   // téléphone : replié (place)
 function replie(oui) {
@@ -44,7 +56,8 @@ function replie(oui) {
 export function affiche(amb, on) {
   const id = on ? playlist(amb) : null;
   if (!id) {
-    if (actuelle === amb) { panneau?.remove(); bascule?.remove(); panneau = bascule = null; actuelle = null; }   // pas celui de l'autre ambiance
+    if (actuelle === amb) { panneau?.remove(); bascule?.remove(); panneau = bascule = null; actuelle = null;   // pas celui de l'autre ambiance
+      dispatchEvent(new CustomEvent("ambiance-effets", { detail: { essai: false } })); }
     return false;
   }
   if (actuelle === amb && panneau?.dataset.id === id) return true;
@@ -53,7 +66,18 @@ export function affiche(amb, on) {
   panneau = document.createElement("div");
   panneau.className = `spotify-lecteur sp-${amb}`; panneau.dataset.id = id;
   panneau.innerHTML = `<iframe title="Playlist Spotify ${NOMS[amb]}" src="https://open.spotify.com/embed/${id}?utm_source=generator&theme=0"
-    width="100%" height="80" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
+    width="100%" height="80" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
+    <label class="sp-effets" title="Volume des effets sonores par rapport à la musique Spotify"><span>🔔 Effets</span>
+      <input type="range" min="0" max="2" step="0.05" value="${curseurEffets()}" aria-label="Volume des effets sonores"><output>${Math.round(curseurEffets() * 100)} %</output></label>`;
+  const curseur = panneau.querySelector(".sp-effets input"), aff = panneau.querySelector(".sp-effets output");
+  // en glissant : niveau mis à jour en direct ; au lâcher : un effet est joué pour juger à l'oreille
+  curseur.addEventListener("input", () => {
+    try { localStorage.setItem(CLE_EFFETS, curseur.value); } catch {}
+    aff.textContent = `${Math.round(curseur.value * 100)} %`;
+    dispatchEvent(new CustomEvent("ambiance-effets", { detail: { essai: false } }));
+  });
+  curseur.addEventListener("change", () => dispatchEvent(new CustomEvent("ambiance-effets", { detail: { essai: true } })));
+  panneau.addEventListener("keydown", e => e.stopPropagation());   // flèches du curseur : pas de raccourcis de la grille
   bascule = document.createElement("button");
   bascule.type = "button"; bascule.className = `noel-son spotify-bascule${amb === "nohell" ? " nh-son" : ""}`; bascule.textContent = "🎵";
   bascule.onclick = e => { e.stopPropagation(); replie(!panneau.classList.contains("replie")); };
@@ -61,5 +85,6 @@ export function affiche(amb, on) {
   panneau.addEventListener("pointerdown", e => e.stopPropagation());
   document.body.append(panneau, bascule);
   replie(!ouvertParDefaut());
+  dispatchEvent(new CustomEvent("ambiance-effets", { detail: { essai: false } }));   // Spotify branché : effets remontés
   return true;
 }

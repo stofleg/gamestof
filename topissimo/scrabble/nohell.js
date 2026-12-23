@@ -10,12 +10,12 @@
 //  - Décor : braises qui montent, guirlande de flammes, paysage infernal (nohell-decor.js).
 //  Le son ne démarre qu'après une première interaction et se coupe avec 🔊/🔇 (choix mémorisé).
 // ============================================================
-import { decor, traineauPasse, CSS_DECOR } from "./nohell-decor.js?v=516";
-import { CSS_DECOR as CSS_DECOR_NOEL } from "./noel-decor.js?v=516";
-import { MORCEAUX_NOHELL } from "./nohell-morceaux.js?v=516";
-import * as spotify from "./spotify.js?v=516";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
+import { decor, traineauPasse, CSS_DECOR } from "./nohell-decor.js?v=517";
+import { CSS_DECOR as CSS_DECOR_NOEL } from "./noel-decor.js?v=517";
+import { MORCEAUX_NOHELL } from "./nohell-morceaux.js?v=517";
+import * as spotify from "./spotify.js?v=517";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
 const CLE = "topissimo:nohell-son";
-let ctx = null, maitre = null, actif = false, bouton = null, passer = null, legende = null;
+let ctx = null, maitre = null, effets = null, actif = false, bouton = null, passer = null, legende = null;
 let coupe = (() => { try { return localStorage.getItem(CLE) === "off"; } catch { return false; } })();
 const bus = {};
 // Fichiers d'effets ramenés à −16 LUFS ; la musique (−18 LUFS) passe par GAIN_MUSIQUE.
@@ -27,8 +27,16 @@ function initialise() {
   if (ctx) return;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   maitre = ctx.createGain(); maitre.gain.value = coupe ? 0 : VOLUME; maitre.connect(ctx.destination);
-  for (const [nom, g] of Object.entries(NIVEAUX)) { bus[nom] = ctx.createGain(); bus[nom].gain.value = g; bus[nom].connect(maitre); }
+  // effets (tout sauf musique et feu) : remontés quand Spotify joue, réglables (spotify.niveauEffets)
+  effets = ctx.createGain(); effets.gain.value = spotify.niveauEffets("nohell"); effets.connect(maitre);
+  for (const [nom, g] of Object.entries(NIVEAUX)) { bus[nom] = ctx.createGain(); bus[nom].gain.value = g; bus[nom].connect(["musique", "feu"].includes(nom) ? maitre : effets); }
 }
+// curseur « Effets » du lecteur Spotify (ou Spotify branché / débranché) : niveau des effets
+addEventListener("ambiance-effets", e => {
+  if (!ctx || !effets) return;
+  effets.gain.setTargetAtTime(spotify.niveauEffets("nohell"), ctx.currentTime, .05);
+  if (e.detail?.essai && actif) rate();   // au lâcher du curseur : le rire, pour juger
+});
 
 // ------------------------------------------------------------ musique
 let lecteur = null, morceauT = null, ordre = [], dernier = null;

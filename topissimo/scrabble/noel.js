@@ -9,11 +9,11 @@
 //  Le son ne démarre qu'après une première interaction (règle des navigateurs) et se coupe
 //  avec le bouton 🔊/🔇 (choix mémorisé).
 // ============================================================
-import { decor, traineauPasse, CSS_DECOR } from "./noel-decor.js?v=516";
-import { MORCEAUX_NOEL } from "./noel-morceaux.js?v=516";
-import * as spotify from "./spotify.js?v=516";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
+import { decor, traineauPasse, CSS_DECOR } from "./noel-decor.js?v=517";
+import { MORCEAUX_NOEL } from "./noel-morceaux.js?v=517";
+import * as spotify from "./spotify.js?v=517";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
 const CLE = "topissimo:noel-son";
-let horsLigne = false, ctx = null, maitre = null, reverb = null, actif = false, bouton = null, passer = null, legende = null;
+let horsLigne = false, ctx = null, maitre = null, effets = null, reverb = null, actif = false, bouton = null, passer = null, legende = null;
 let coupe = (() => { try { return localStorage.getItem(CLE) === "off"; } catch { return false; } })();
 const bus = {};
 // Un bus (niveau) par famille de sons, réglé par mesure (voir __mesure plus bas).
@@ -35,15 +35,17 @@ function initialise() {
 const VOLUME = .6;
 function construit(volume) {
   maitre = ctx.createGain(); maitre.gain.value = volume; maitre.connect(ctx.destination);
+  // effets (tout sauf musique et feu) : remontés quand Spotify joue, réglables (spotify.niveauEffets)
+  effets = ctx.createGain(); effets.gain.value = horsLigne ? 1 : spotify.niveauEffets("noel"); effets.connect(maitre);
   // réverbération de salle : bruit qui décroît sur 2,5 s
   const n = ctx.sampleRate * 2.5, b = ctx.createBuffer(2, n, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
   const conv = ctx.createConvolver(); conv.buffer = b;
-  const humide = ctx.createGain(); humide.gain.value = .35; conv.connect(humide).connect(maitre);
+  const humide = ctx.createGain(); humide.gain.value = .35; conv.connect(humide).connect(effets);
   reverb = conv;
   for (const [nom, g] of Object.entries(NIVEAUX)) {
     bus[nom] = ctx.createGain(); bus[nom].gain.value = g;
-    bus[nom].connect(maitre);
+    bus[nom].connect(["musique", "feu"].includes(nom) ? maitre : effets);
     if (!["feu", "ho", "musique"].includes(nom)) bus[nom].connect(reverb);   // la musique a déjà sa salle
   }
 }
@@ -320,12 +322,19 @@ export function ambiance(on) {
   else { addEventListener("pointerdown", demarre, { once: true }); addEventListener("keydown", demarre, { once: true }); }
 }
 
+// curseur « Effets » du lecteur Spotify (ou Spotify branché / débranché) : niveau des effets
+addEventListener("ambiance-effets", e => {
+  if (!ctx || horsLigne || !effets) return;
+  effets.gain.setTargetAtTime(spotify.niveauEffets("noel"), ctx.currentTime, .05);
+  if (e.detail?.essai && actif) rate();   // au lâcher du curseur : « Ho ! Ho ! Ho ! » pour juger
+});
+
 // ------------------------------------------------------------ mesure des niveaux (réglage)
 /** Rend un son hors ligne et renvoie son niveau : `max` = RMS maximal sur 400 ms (dBFS),
  *  `fort` = moyenne des 10 % de fenêtres les plus fortes, `crete` = crête. Sert à équilibrer
  *  effets et musiques (outil de réglage, appelé depuis la console ou un robot). */
 export async function __mesure(nom, duree = 6) {
-  const sauve = { ctx, maitre, reverb, actif, bus: { ...bus } };
+  const sauve = { ctx, maitre, effets, reverb, actif, bus: { ...bus } };
   const sr = 44100, off = new OfflineAudioContext(2, Math.ceil(sr * duree), sr);
   ctx = off; horsLigne = true; actif = true; for (const k of Object.keys(bus)) delete bus[k];
   try {
@@ -351,7 +360,7 @@ export async function __mesure(nom, duree = 6) {
     const top = rms.slice(0, Math.max(1, Math.round(rms.length * .1)));
     return { nom, max: db(rms[0]), fort: db(top.reduce((a, b) => a + b, 0) / top.length), crete: db(crete) };
   } finally {
-    ({ ctx, maitre, reverb, actif } = sauve); horsLigne = false;
+    ({ ctx, maitre, effets, reverb, actif } = sauve); horsLigne = false;
     for (const k of Object.keys(bus)) delete bus[k]; Object.assign(bus, sauve.bus);
   }
 }
