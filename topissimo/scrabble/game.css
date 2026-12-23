@@ -2100,7 +2100,7 @@ body.in-live #actionRowInGame #btnPause { display: none !important; }
 /* Halloween : deux morts-vivants à la place du squelette qui danse (le pendu reste) */
 body.theme-halloween::before {
   right: 1%; bottom: 0; width: 300px; height: 197px;
-  background: url("zombies.svg?v=520") no-repeat center bottom / contain;
+  background: url("zombies.svg?v=521") no-repeat center bottom / contain;
   filter: drop-shadow(0 0 6px rgba(120,200,90,.25));
   transform-origin: 50% 100%;
   animation: hw-zombies 5s ease-in-out infinite alternate;
@@ -2251,14 +2251,19 @@ body.theme-topsping #btnNextGame { display: none !important; }
    largeur, 0,71 S au-dessus et 0,82 S sous le centre) + 42 px autour pour les flèches.
    ============================================================ */
 .board.board-cube { background: transparent; box-shadow: none; padding: 0; --cs-cube: calc((var(--cell-size) * 15 - 116px) / 23.6); }
+/* La face avant est posée sur le plan de l'écran (échelle 1 exacte) avec des cases d'un nombre
+   entier de pixels : sinon la perspective agrandit les traits de 1 px à 1,17 px et certains
+   ressortent plus que d'autres. --S : cube « moyen » (encombrement) ; --Sf : face avant réelle. */
 .board-cube .cube-zone { --cell-size: var(--cs-cube); --S: calc(var(--cell-size) * 15 + 6px);
+  --cell-f: calc(var(--cs-cube) * 1.1724); --Sf: calc(var(--cell-f) * 15 + 6px);
   display: grid; justify-items: center; gap: 4px; }
 .board-cube .cube-titre { height: 24px; white-space: nowrap; font: 700 .85rem/18px Inter, sans-serif; color: var(--petrol);
   background: #fff; border-radius: 999px; padding: 3px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
 .board-cube .cube-vue { --yc: calc(var(--S) * .72 + 42px); position: relative; width: calc(var(--S) * 1.44 + 84px); height: calc(var(--S) * 1.55 + 84px); }
 .board-cube .cube-scene { position: absolute; width: calc(var(--S) * 1.48); height: calc(var(--S) * 1.48); left: calc(50% - var(--S) * .74); top: calc(var(--yc) - var(--S) * .74);
-  perspective: calc(var(--S) * 3.4); perspective-origin: 50% 2%; display: grid; place-items: center; }
-.board-cube .cube-3d { position: relative; width: var(--S); height: var(--S); transform-style: preserve-3d; transition: transform .45s ease-in-out; }
+  perspective: calc(var(--Sf) * 2.9); perspective-origin: 50% calc(50% + var(--S) * .1224 - var(--Sf) * .7104); display: grid; place-items: center; }
+@supports (width: round(1.5px, 1px)) { .board-cube .cube-zone { --cell-f: round(calc(var(--cs-cube) * 1.1724), 1px); } }
+.board-cube .cube-3d { --cell-size: var(--cell-f); --S: var(--Sf); position: relative; top: calc(var(--Sf) * .1044); width: var(--S); height: var(--S); transform-style: preserve-3d; transition: transform .45s ease-in-out; }
 .board-cube .cube-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
   background: var(--petrol); border: 3px solid #93a7b5; }
 .board-cube .cube-face table { border-collapse: collapse; table-layout: fixed; width: 100%; height: 100%; }

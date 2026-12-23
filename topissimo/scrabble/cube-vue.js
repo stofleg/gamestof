@@ -5,7 +5,7 @@
 //  gauche/droite quand le cube est droit, haut/bas seulement depuis la face principale.
 //  L'œil est placé un peu au-dessus (on aperçoit le dessus) ; une face pleine reste bien de face.
 // ============================================================
-import { voisin } from "./cube.js?v=520";
+import { voisin } from "./cube.js?v=521";
 
 export const ORDRE = ["F", "R", "B", "L", "U", "D"];
 export const TITRES = { F: "Principale ★", R: "Droite", B: "Arrière", L: "Gauche", U: "Dessus", D: "Dessous" };
@@ -27,7 +27,7 @@ export function versMoi(f, k = V.k, p = V.p) {
 }
 export const visibles = (k = V.k, p = V.p) => ORDRE.filter(f => versMoi(f, k, p) > .3);
 const droit = () => ((V.k % 8) + 8) % 8 === 0;
-const transformee = () => `rotateX(${-V.p * 45}deg) rotateY(${-V.k * 45}deg)`;
+const transformee = () => `translateZ(calc(var(--S) / -2)) rotateX(${-V.p * 45}deg) rotateY(${-V.k * 45}deg)`;
 const interdite = (f, vis) => (f === "U" || f === "D") && !vis.includes(f) && !droit();
 
 function titreVue(vis) {
@@ -42,6 +42,18 @@ function murs(f) {
   if (!voisin(f, 7, 14, "H", 1)) m.push("mur-d");
   return m.join(" ");
 }
+
+/** Cale la face avant sur un pixel entier de l'écran : traits nets et tous de même force. */
+function cale() {
+  const cube = document.getElementById("cube3d"), scene = cube?.parentElement;
+  if (!scene || scene.classList.contains("rebond")) return;
+  scene.style.margin = "";
+  const r = scene.getBoundingClientRect(), st = getComputedStyle(cube), d = window.devicePixelRatio || 1;
+  const x = r.left + (r.width - parseFloat(st.width)) / 2, y = r.top + (r.height - parseFloat(st.height)) / 2 + parseFloat(st.top);
+  const ecart = v => (Math.round(v * d) / d - v).toFixed(3) + "px";
+  scene.style.margin = `${ecart(y)} 0 0 ${ecart(x)}`;   // par la mise en page : une translation rendrait flou
+}
+addEventListener("resize", cale);
 
 /** Dessine le cube dans `div` (#board) ; `tableFace(f)` renvoie la table HTML d'une face. */
 export function dessine(div, tableFace) {
@@ -83,6 +95,7 @@ export function dessine(div, tableFace) {
   const cube = zone.querySelector("#cube3d");
   cube.innerHTML = ORDRE.map(f => `<div class="cube-face ${f} ${murs(f)}${vis.includes(f) ? "" : " cachee"}${interdite(f, vis) ? " interdite" : ""}" data-face="${f}">${tableFace(f)}<i class="givre" aria-hidden="true"></i></div>`).join("");
   cube.style.transform = transformee();
+  cale();
   zone.querySelector("#cubeTitre").textContent = titreVue(vis);
   const g = V.p === 0, hb = droit();
   const fl = s => zone.querySelector(`.cube-fleche[data-sens="${s}"]`);
