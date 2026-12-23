@@ -8,10 +8,10 @@
 //  Essais de stof : noel/?essai ouvre le cadeau avant l'heure (pages de jeu comprises),
 //  noel/?exterieur montre la page comme à un inscrit public.
 // ============================================================
-import { NOEL_OUVERTURE, NOEL_FERMETURE, etatNoel, estTournoiNoel } from "../scrabble/engine.js?v=526";
-import * as noel from "../scrabble/noel.js?v=526";
-import * as nohell from "../scrabble/nohell.js?v=526";
-import { PLAYLISTS, idPlaylist } from "../scrabble/spotify.js?v=526";
+import { NOEL_OUVERTURE, NOEL_FERMETURE, etatNoel, estTournoiNoel } from "../scrabble/engine.js?v=527";
+import * as noel from "../scrabble/noel.js?v=527";
+import * as nohell from "../scrabble/nohell.js?v=527";
+import { PLAYLISTS, idPlaylist } from "../scrabble/spotify.js?v=527";
 
 const $ = id => document.getElementById(id);
 const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
@@ -269,7 +269,7 @@ async function creeTournoi() {
   bouton.disabled = true;
   try {
     etatZ.textContent = "⏳ Chargement du dictionnaire…";
-    const [{ Dictionary }, { generateGame }] = await Promise.all([import("../scrabble/dictionary.js?v=526"), import("../scrabble/generator.js?v=526")]);
+    const [{ Dictionary }, { generateGame }] = await Promise.all([import("../scrabble/dictionary.js?v=527"), import("../scrabble/generator.js?v=527")]);
     const dict = await new Dictionary().load("../scrabble/ods9.txt");
     etatZ.textContent = "⏳ Tirage de la partie… 0 %";
     await new Promise(r => setTimeout(r, 30));

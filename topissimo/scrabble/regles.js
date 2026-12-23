@@ -163,7 +163,7 @@ export const REGLES = {
     get illustration() { return REGLES.cube.illustration; },
     get points() {
       const p = REGLES.cube.points;
-      return [p[0], p[1], p[3], "La partie est longue : tu peux demander une <b>⏸ Pause</b> à tout moment. Elle commence à la fin du coup en cours, et tu peux alors quitter la page et reprendre plus tard, jusqu'au 6 janvier à minuit."];
+      return [p[0], p[1], toucher() ? p[3] : p[3].replace("autour du cube", "autour du cube, ou celles du clavier,"), "La partie est longue : tu peux demander une <b>⏸ Pause</b> à tout moment. Elle commence à la fin du coup en cours, et tu peux alors quitter la page et reprendre plus tard, jusqu'au 6 janvier à minuit. <b>Si tu quittes en plein coup, ce coup est perdu</b> : ton meilleur mot est compté, avec le temps maximum."];
     },
   },
   puzzle: {

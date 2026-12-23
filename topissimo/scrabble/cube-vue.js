@@ -5,7 +5,7 @@
 //  gauche/droite quand le cube est droit, haut/bas seulement depuis la face principale.
 //  L'œil est placé un peu au-dessus (on aperçoit le dessus) ; une face pleine reste bien de face.
 // ============================================================
-import { voisin } from "./cube.js?v=526";
+import { voisin } from "./cube.js?v=527";
 
 export const ORDRE = ["F", "R", "B", "L", "U", "D"];
 export const TITRES = { F: "Principale ★", R: "Droite", B: "Arrière", L: "Gauche", U: "Dessus", D: "Dessous" };
@@ -88,7 +88,7 @@ export function dessine(div, tableFace) {
       if (Math.max(ax, ay) < 30) return;            // simple toucher : clic sur la case
       e.preventDefault();                           // pas de clic sur la case après un swipe
       const sens = ax > ay ? (dx < 0 ? "droite" : "gauche") : (dy < 0 ? "bas" : "haut");
-      if (!enAnimation && raisonRefus(sens)) refus(sens); else pivote(sens);
+      tourne(sens);
     });
   }
   const vis = visibles();
@@ -144,6 +144,8 @@ function refus(sens) {
   clearTimeout(refusT);
   refusT = setTimeout(() => { el.classList.add("part"); setTimeout(() => el.remove(), 400); scene.classList.remove("rebond"); }, 1800);
 }
+/** Swipe ou flèche du clavier : tourne, ou explique pourquoi ce n'est pas possible. */
+export function tourne(sens) { if (!enAnimation && raisonRefus(sens)) refus(sens); else pivote(sens); }
 /** Flèche : un huitième de tour. */
 export async function pivote(sens) {
   if (enAnimation) return false;
