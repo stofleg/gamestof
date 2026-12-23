@@ -38,6 +38,8 @@ function choisitAmbiance(amb, memorise = true) {
   // bouton son de l'ambiance rangé dans la carte « Ton ambiance » (il ne flotte pas sur les personnages)
   document.querySelectorAll("body > .noel-son").forEach(b => $("nlSon").append(b));
   const id = idPlaylist(PLAYLISTS[amb]);
+  // connexion Spotify : retour direct sur la playlist (ou l'album) de l'ambiance une fois connecté
+  if (id) $("nlSpotifyLogin").href = `https://accounts.spotify.com/login?continue=${encodeURIComponent("https://open.spotify.com/" + id)}`;
   const zone = $("nlSpotify");
   if (zone.dataset.id === id) return;
   zone.dataset.id = id || "";
@@ -46,6 +48,16 @@ function choisitAmbiance(amb, memorise = true) {
     : `<p class="nl-note">La playlist de cette ambiance arrive bientôt.</p>`;
 }
 document.querySelectorAll(".nl-amb").forEach(b => b.onclick = () => choisitAmbiance(b.dataset.amb));
+// Bouton « Se connecter à Spotify » : inutile si le joueur est déjà connecté (ce que la page ne peut pas
+// savoir : le lecteur est cloisonné) ; une fois cliqué, il devient un lien discret « Se reconnecter ».
+const CLE_SP = "topissimo:spotify-connexion";
+function majConnexionSpotify() {
+  let fait = false; try { fait = localStorage.getItem(CLE_SP) === "1"; } catch {}
+  $("nlSpotifyConnexion").classList.toggle("fait", fait);
+  $("nlSpotifyLogin").lastChild.textContent = fait ? " Se reconnecter à Spotify" : " Se connecter à Spotify";
+}
+$("nlSpotifyLogin").addEventListener("click", () => { try { localStorage.setItem(CLE_SP, "1"); } catch {} setTimeout(majConnexionSpotify, 300); });
+majConnexionSpotify();
 // Ouvrir le cadeau (ou reprendre) : l'ambiance affichée ici est celle de la partie (pas de nouveau choix).
 $("nlAction").addEventListener("click", e => {
   if (!e.target.closest("a")) return;

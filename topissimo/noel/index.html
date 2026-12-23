@@ -29,6 +29,12 @@
   .nl-carte { background: rgba(12,28,48,.9); border: 1px solid #c9a23f; border-radius: 14px; padding: 18px;
     margin-bottom: 18px; color: #f6eedb; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
   body.theme-nohell .nl-carte { background: rgba(22,10,10,.9); border-color: #8a1c1c; }
+  .nl-spotify-connexion { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; font-size: .85rem; opacity: .95; }
+  .nl-spotify-btn { display: inline-flex; align-items: center; gap: 8px; background: #1ed760 !important; color: #0b0b0b !important; text-decoration: none; font-weight: 700; border-radius: 999px; padding: 9px 18px; }
+  .nl-spotify-btn:hover { background: #3be477 !important; }
+  /* déjà passé par la connexion : simple lien discret */
+  .nl-spotify-connexion.fait .nl-sp-q, .nl-spotify-connexion.fait .nl-sp-apres, .nl-spotify-connexion.fait svg { display: none; }
+  .nl-spotify-connexion.fait .nl-spotify-btn { background: none !important; color: inherit !important; padding: 0; font-weight: 500; text-decoration: underline; opacity: .8; }
   .nl-amb-titre { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   /* bouton son de l'ambiance : dans la carte (pas sur l'illustration), sur fond jaune */
   #nlSon .noel-son { position: static; width: 40px; height: 40px; font-size: 18px; background: #ffd23f; color: #002e44; box-shadow: 0 0 0 2px #fff6c8, 0 3px 8px rgba(0,0,0,.35); }
@@ -180,7 +186,10 @@
         <button type="button" class="nl-amb" data-amb="nohell"><span class="ico">🤘</span><span><b>No Hell !</b><small>Noël version metal : guitares saturées, braises, père Noël en blouson clouté.</small></span></button>
       </div>
       <div class="nl-spotify" id="nlSpotify"></div>
-      <p class="nl-note">Déjà connecté à Spotify dans ce navigateur ? Les morceaux sont joués en entier. Sinon, connecte-toi dans le lecteur (sans compte : extraits de 30 secondes). Pendant la partie, la playlist de ton ambiance t'accompagne : appuie sur ▶ dans le lecteur.</p>
+      <div class="nl-spotify-connexion" id="nlSpotifyConnexion"><span class="nl-sp-q">Pas encore connecté à Spotify ?</span><a class="nl-btn nl-spotify-btn" id="nlSpotifyLogin" href="https://accounts.spotify.com/login" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#121212"/><path d="M6.5 9.3c3.6-1.1 7.9-.8 11 1M7.2 12.4c3-.9 6.4-.6 9 .9M7.9 15.3c2.4-.7 5-.5 7.1.7" stroke="#1ed760" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+        Se connecter à Spotify</a><span class="nl-sp-apres">puis reviens ici et recharge la page.</span></div>
+      <p class="nl-note">Connecté à Spotify dans ce navigateur, tu entends les morceaux en entier (sans compte : extraits de 30 secondes). Pendant la partie, la playlist de ton ambiance t'accompagne : appuie sur ▶ dans le lecteur.</p>
     </section>
 
     <section class="nl-carte" id="nlCarteClassement" hidden>
