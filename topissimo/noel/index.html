@@ -19,6 +19,12 @@
   .nl-page { position: relative; z-index: 2; max-width: 760px; margin: 0 auto; padding: 34px 16px 260px; }
   .nl-page h1 { font: 700 2.2rem 'Lora', serif; margin: 0 0 4px; color: #ffe08a; text-shadow: 0 0 16px rgba(255,200,80,.45); }
   body.theme-nohell .nl-page h1 { color: #ff5a3c; text-shadow: 0 0 16px rgba(255,40,10,.6); }
+  .nl-avert { display: flex; gap: 10px; align-items: flex-start; margin: 18px 0 0; padding: 12px 14px; border-radius: 10px;
+    background: rgba(255, 196, 0, .14); border: 2px solid #f2b705; color: #fff3cf; line-height: 1.45; text-align: left; }
+  .nl-avert > span:first-child { font-size: 1.35rem; line-height: 1; }
+  .nl-avert b { color: #ffd23f; }
+  body.theme-nohell .nl-avert { background: rgba(255, 90, 0, .14); border-color: #ff6a00; color: #ffe3d0; }
+  body.theme-nohell .nl-avert b { color: #ff8a00; }
   .nl-sous { color: #f2e6c8; opacity: .9; margin: 0 0 22px; line-height: 1.45; }
   .nl-carte { background: rgba(12,28,48,.9); border: 1px solid #c9a23f; border-radius: 14px; padding: 18px;
     margin-bottom: 18px; color: #f6eedb; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
@@ -132,9 +138,7 @@
         <p class="nl-quand" id="nlQuand"></p>
         <div id="nlAction"></div>
       </div>
-      <ul class="nl-regles">
-        <li>La partie est longue : tu peux faire une pause entre deux coups et la reprendre plus tard, jusqu'au <b>6 janvier</b> à minuit.</li>
-      </ul>
+      <p class="nl-avert" role="note"><span aria-hidden="true">⚠️</span><span><b>Attention, la partie est longue.</b> Tu peux faire une pause entre deux coups et la reprendre plus tard, jusqu'au <b>6 janvier</b> à minuit.</span></p>
     </section>
 
     <section class="nl-carte">
