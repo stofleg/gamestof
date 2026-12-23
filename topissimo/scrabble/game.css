@@ -2100,7 +2100,7 @@ body.in-live #actionRowInGame #btnPause { display: none !important; }
 /* Halloween : deux morts-vivants à la place du squelette qui danse (le pendu reste) */
 body.theme-halloween::before {
   right: 1%; bottom: 0; width: 300px; height: 197px;
-  background: url("zombies.svg?v=533") no-repeat center bottom / contain;
+  background: url("zombies.svg?v=534") no-repeat center bottom / contain;
   filter: drop-shadow(0 0 6px rgba(120,200,90,.25));
   transform-origin: 50% 100%;
   animation: hw-zombies 5s ease-in-out infinite alternate;
@@ -2654,7 +2654,7 @@ body.theme-nohell.in-review .review-panel { background: #1b1517; }   /* le mobil
 .nh-nuage { filter: blur(8px); }
 
 /* Tournoi de Noël : interface épurée (ni titre de formule, ni réglages, ni bouton de retour) */
-body.tournoi-noel #gameTitle, body.tournoi-noel #btnSettings, body.tournoi-noel #btnHome, body.tournoi-noel #btnBackToTournament { display: none !important; }
+body.tournoi-noel #gameTitle, body.tournoi-noel #btnSettings, body.tournoi-noel #btnHome, body.tournoi-noel:not(.partie-finie) #btnBackToTournament { display: none !important; }
 body.tournoi-noel:not(.noel-demarrer) #btnStart { display: none !important; }   /* « ▶ Démarrer » est dans la fenêtre des règles */
 
 /* Tournoi de Noël : la grille plate (15 × 15) n'apparaît pas avant le cube pendant le chargement */
@@ -2686,3 +2686,25 @@ body.tournoi-noel .ro-alpha { top: calc(50% + 4px); }
   body.tournoi-noel .rack-outil { top: auto; bottom: calc(100% + 50px); left: 8px; width: 46px; height: 34px; z-index: 45; }
   body.tournoi-noel .rack-outil.ro-alpha { left: auto; right: 8px; }
 }
+
+/* Tournoi de Noël, partie finie : seuls Feuille de route, Revoir et le retour restent utiles */
+body.tournoi-noel.partie-finie :is(#btnPause, #btnGiveUp, #btnAbandon, #btnBackspace, #btnCancel, #btnValidate, .rack-outil) { display: none !important; }
+body.partie-finie.in-review .rack-outil { display: none !important; }
+/* No Hell : lignes surlignées des tableaux (sa ligne au classement, coups manqués) lisibles sur fond sombre */
+body.theme-nohell tr[style*="#fff3cd"], body.theme-nohell tr[style*="#fff4d6"] { background: rgba(192,20,31,.32) !important; }
+body.theme-nohell tr[style*="#fff3cd"] td, body.theme-nohell tr[style*="#fff4d6"] td { color: #ffe6d8 !important; }
+/* No Hell : Revoir et feuille de route lisibles sur fond sombre */
+body.theme-nohell .review-solutions tr:hover td { background: rgba(255,255,255,.08); }
+body.theme-nohell .review-solutions tr.selected td { background: rgba(255,106,0,.32); color: #fff; box-shadow: inset 3px 0 0 #ff6a00; }
+body.theme-nohell .review-solutions tr.is-top td, body.theme-nohell .review-line.top .val, body.theme-nohell .review-line.top .val a { color: #7fd88f; }
+body.theme-nohell .review-solutions tr.is-subtop td { color: #a5dcae; }
+body.theme-nohell .review-solutions tr.is-played td, body.theme-nohell .review-line.played .val, body.theme-nohell .review-line.played .val a, body.theme-nohell .review-line.neg .val { color: #ff8d7d; }
+body.theme-nohell #sheetBody tr.sheet-miss td { background: rgba(192,20,31,.26); color: #ffe6d8; }
+body.theme-nohell #sheetBody tr.sheet-miss:hover td { background: rgba(192,20,31,.4); }
+body.theme-nohell #sheetBody > div { color: #d8c8bd !important; }
+/* Grille cube : les places (« principale H8 ») sont plus longues, la colonne Temps était coupée */
+@media (min-width: 701px) { body.tournoi-noel #sheet .sheet-content:not(.with-dict) .sheet-main { width: min(820px, calc(100vw - 80px)); } }
+@media (max-width: 700px) { body.tournoi-noel #sheetBody td > span[style] { display: block; } }   /* place sous le mot : le négatif reste à l'écran */
+/* Tournoi de Noël : une seule partie (la barre du téléphone réaffichait ces boutons) */
+html body.tournoi-noel #actionRowInGame .picto-group :is(#btnNextGame, #btnRestart, #btnShare, #btnAnnotate) { display: none !important; }
+html body.tournoi-noel.partie-finie #actionRowInGame .picto-group :is(#btnPause, #btnGiveUp, #btnAbandon) { display: none !important; }

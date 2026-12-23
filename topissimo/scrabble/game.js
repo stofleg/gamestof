@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=533";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=533";
-import * as cubeVue from "./cube-vue.js?v=533";
-import { icosaedre } from "./icosaedre.js?v=533";
-import { Dictionary } from "./dictionary.js?v=533";
-import * as invasion from "./araignees.js?v=533";
-import { REGLES, afficheRegles } from "./regles.js?v=533";
-import * as sonHalloween from "./halloween-son.js?v=533";
-import * as noel from "./noel.js?v=533";
-import * as nohell from "./nohell.js?v=533";
-import * as spotify from "./spotify.js?v=533";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=533";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=533";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=534";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=534";
+import * as cubeVue from "./cube-vue.js?v=534";
+import { icosaedre } from "./icosaedre.js?v=534";
+import { Dictionary } from "./dictionary.js?v=534";
+import * as invasion from "./araignees.js?v=534";
+import { REGLES, afficheRegles } from "./regles.js?v=534";
+import * as sonHalloween from "./halloween-son.js?v=534";
+import * as noel from "./noel.js?v=534";
+import * as nohell from "./nohell.js?v=534";
+import * as spotify from "./spotify.js?v=534";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=534";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=534";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v533";
+const BUILD_VERSION = "garenna-v534";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -1618,7 +1618,7 @@ function clotureCoupsRestants(statut, titre, detail) {
   if (statut === "giveup") state.abandoned = true;
   stopMoveTimer();
   ensureTopReady();
-  if (state.topMove) {
+  if (state.topMove && !state._coupClos) {
     let playerScore = 0, playedWord = null;
     if (state.pending.length) {
       const m = buildMoveFromPending();
@@ -1696,7 +1696,13 @@ function moveTimeLimit() {
   return currentMode().sablier ? sablierTime(base, state.moveNo) : base;
 }
 let moveTimer = null;
+// Entre la révélation du top et le tirage suivant (1 s), le coup est CLOS : sans ce verrou, un
+// double clic sur « Voir le top » enregistrait deux fois le même top et faisait sauter un coup.
+let suiteTimer = null;
+function enchaine() { clearTimeout(suiteTimer); suiteTimer = setTimeout(nextMove, 1000); }
+
 function startMoveTimer() {
+  state._coupClos = false;
   state.moveStart = performance.now();
   if (moveTimer) clearInterval(moveTimer);
   if (state.settings.timePerMove > 0) {
@@ -1735,7 +1741,7 @@ function stopMoveTimer() {
 
 // Coup non trouvé dans le temps : on révèle le top sans pénalité supplémentaire
 function timeoutAdvance() {
-  if (!state.started) return;
+  if (!state.started || state._coupClos) return;
   if (state.live) { liveTimeUp(); return; }   // direct : on attend le top officiel
   // Mode duplicate : fin de chrono → sélection du top puis coup suivant.
   if (playMode() === "duplicate") { duplicateChronoEnd(); return; }
@@ -1758,7 +1764,7 @@ function timeoutAdvance() {
     const st = state.subTop;
     const maxScore = (state.topMove.score || 0) + (st?.score || 0);
     showFeedback("miss", `⏱ Temps écoulé — tu marques ${playerScore} / ${maxScore}`, "");
-    setTimeout(nextMove, 1000);
+    enchaine();
     return;
   }
   let playerScore = 0, playedWord = null;
@@ -1781,7 +1787,7 @@ function timeoutAdvance() {
   recordMove({ status: "timeout", playerScore, playedWord, playedMove: playedMoveObj });
   placeTopAndAdvance(playerScore, playedWord || null, playedWord ? playerScore : null, playedMoveObj);
   showFeedback("miss", `⏱ Temps écoulé — tu marques ${playerScore} pts`, "");
-  setTimeout(nextMove, 1000);
+  enchaine();
 }
 
 // Enveloppe un mot Scrabble dans un lien cliquable vers elimots.com
@@ -2964,6 +2970,7 @@ function validate() {
   if (state.paused && state.started) return;   // en pause : rien ne se valide (le chrono est arrêté)
   // Tirage manuel en cours : « ✓ » valide le tirage (et lance le chrono).
   if (state._drawPhase) { confirmManualDraw(); return; }
+  if (state._coupClos && state.started) return;   // top déjà révélé : le tirage suivant arrive
   if (state.live && (state.live.frozen || state.live.awaiting)) {
     showTransientError(state.live.awaiting ? "Pas encore de tirage" : "Temps écoulé",
       state.live.awaiting ? "Le prochain tirage n'est pas encore publié par la FFSc."
@@ -3495,6 +3502,7 @@ function placeTopAndAdvance(playerScore, playedWord = null, playedScore = null, 
   state.moveInvalidCount = 0;
   state.moveMaxPlaced = 0;
   state.moveNo++;
+  state._coupClos = true;   // jusqu'au prochain tirage (startMoveTimer)
   if (state.prepared) state.preparedIdx++;
   if (partieMortEnCours()) saveTrainingState();   // tournoi de la Mort : progression enregistrée
   state._entreCoups = true;
@@ -3507,6 +3515,7 @@ function placeTopAndAdvance(playerScore, playedWord = null, playedScore = null, 
 }
 
 function revealTop() {
+  if (state._coupClos) return;   // top déjà révélé : le tirage suivant arrive
   if (state.paused) return;   // en pause (ex. pause différée entre deux coups) : pas de « Voir le top »
   if (!state.started) {
     flashFeedback("error", "Partie non démarrée", "Appuie sur ✓ ou « Démarrer » pour lancer la partie.");
@@ -3551,7 +3560,7 @@ function revealTop() {
   renderBoard();   // afficher immédiatement la surbrillance du mot top
   // Pas de showFeedback ici : showLastTopFeedback (appelé par nextMove) affichera
   // les deux barres verte + jaune avec toutes les infos.
-  setTimeout(nextMove, 1000);
+  enchaine();
 }
 
 // Enregistre un coup dans l'historique (pour la feuille de route)
@@ -3653,6 +3662,8 @@ function showLastTopFeedback() {
 //  Boucle de jeu : tirage + calcul top
 // ============================================================
 function nextMove() {
+  clearTimeout(suiteTimer); suiteTimer = null;
+  if (state._coupClos && state.pending.length) clearPending();   // lettres tapées pendant la transition
   // Nouveau tirage → on lève l'override manuel d'ordre : si le réglage
   // « Trier le chevalet (A→Z) » est actif, le nouveau chevalet se range à
   // nouveau automatiquement (sinon un seul déplacement manuel désactivait le
@@ -6113,7 +6124,7 @@ async function enterReviewMode(id) {
   }
   // Init du mode review
   review.active = true;
-  document.body.classList.add("in-review");
+  document.body.classList.add("in-review", "partie-finie");
   $("#bagDisplay") && ($("#bagDisplay").hidden = true);   // pas de sac en review
   review.game = game;
   review.result = result;
@@ -6130,6 +6141,7 @@ async function enterReviewMode(id) {
   if (result?.details) {
     for (const h of result.details) review.historyByMove[h.moveNo] = h;
     state.history = result.details; // pour la feuille de route accessible
+    state.totalScore = result.total_score || 0; state.sumNeg = result.sum_neg || 0;
   }
   review.step = 1;
   review.replayMode = false;
@@ -6197,6 +6209,7 @@ function renderReviewStep() {
     state.lastPlaced = computeLastPlacedCells(boardBefore, m.top);
     const dr = m.top.dir === "V" ? 1 : 0, dc = m.top.dir === "H" ? 1 : 0;
     state.lastTopCells = casesMot(m.top).map(([r, c]) => ({ row: r, col: c }));
+    if (enCube()) montreSurCube(casesMot(m.top));   // cube : on tourne pour montrer le mot
   }
 
   // Chevalet du coup courant
@@ -6217,6 +6230,7 @@ function renderReviewStep() {
   const rvInfoLines = $$("#reviewPanel .review-line");
   const rvSolutions = $("#rvSolutions");
   rvInfoLines.forEach(el => el.hidden = replay);
+  const rvTitre = $("#reviewPanel .review-sol-wrap h4"); if (rvTitre) rvTitre.hidden = replay;
   if (rvSolutions) rvSolutions.hidden = replay;
 
   if (!replay) {
@@ -6257,7 +6271,7 @@ function renderReviewPlayed(m) {
     const refPos = known.playedPos ? ` en ${known.playedPos}` : "";
     playedEl.innerHTML = `${wLink(known.played)} — ${known.playerScore} pts${refPos} ${known.status === "top" ? "🏆" : known.status === "timeout" ? "⏱" : ""}`;
   } else if (known && known.status) {
-    playedEl.textContent = `— (rien joué, ${known.status})`;
+    playedEl.textContent = known.status === "timeout" ? "— (rien trouvé, temps écoulé)" : "— (rien trouvé)";
   } else if (review._ffscKey) {
     playedEl.innerHTML = `<span class="muted">à compléter (choisis ton coup ci-dessous)</span>`;
   } else {
@@ -6550,6 +6564,7 @@ function renderSnapshotToBlob(board, rack, opts = {}) {
   });
 }
 
+let solutionsTimer = null;
 function renderReviewSolutions(idx) {
   const div = $("#rvSolutions");
   const moves = review.game.moves;
@@ -6564,7 +6579,8 @@ function renderReviewSolutions(idx) {
   review._boardBefore = boardBefore;
 
   div.innerHTML = `<div style="padding:20px;text-align:center;color:#888">⏳ Calcul des solutions…</div>`;
-  setTimeout(() => {
+  clearTimeout(solutionsTimer);   // défilement rapide : on ne calcule que pour le coup où l'on s'arrête
+  solutionsTimer = setTimeout(() => {
     let all = findTop(boardBefore, rackLetters, state.dict, {
       all: true,
       bonuses: GAME_MODES[review.game.mode]?.bonuses || { 7: 50 },
@@ -6630,7 +6646,7 @@ function renderReviewSolutions(idx) {
     div.querySelectorAll("tr[data-i]").forEach(tr => {
       tr.onclick = () => previewSolution(+tr.dataset.i);
     });
-  }, 30);
+  }, 120);
 }
 
 // Affiche la solution cliquée sur la grille (à la place du top initial)
@@ -6644,6 +6660,7 @@ function previewSolution(i) {
   // Le contour doit épouser le mot sélectionné (et pas rester sur le top initial).
   const dr = sol.move.dir === "V" ? 1 : 0, dc = sol.move.dir === "H" ? 1 : 0;
   state.lastTopCells = casesMot(sol.move).map(([r, c]) => ({ row: r, col: c }));
+  if (enCube()) montreSurCube(casesMot(sol.move));
   renderBoard();
   // Marquer visuellement la ligne sélectionnée
   $$("#rvSolutions tr").forEach(tr => tr.classList.remove("selected"));
@@ -7015,6 +7032,8 @@ function startGame() {
     return;
   }
   state.started = true;
+  document.body.classList.remove("partie-finie");
+  state._coupClos = false;
   state.bestAttempt = null;
   majBoutonReglages();   // ⚙️ grisé pendant une partie de tournoi
   diagLog("game_started", {
@@ -7156,7 +7175,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=533`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=534`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
@@ -8056,6 +8075,9 @@ function endGame() {
   console.log(`[endGame] ${BUILD_VERSION} — reconstruction plateau depuis ${state.history?.length || 0} coups d'historique`);
   stopChrono();
   stopMoveTimer();
+  renderMoveTimer();   // plus de « Coup 127 — 240 s » une fois la partie finie
+  document.body.classList.add("partie-finie");
+  state.cursor = null;
   clearSavedTraining();
   hideFeedback();
   // GARANTIE D'AFFICHAGE DU DERNIER COUP : quel que soit le chemin qui a mené
@@ -8467,10 +8489,12 @@ window.openSheet = () => {
     </tr>`;
   }).join("");
 
+  // Partie rouverte depuis le tournoi : le temps est celui du résultat enregistré.
+  const tempsTotal = review.active && review.result?.total_time_seconds != null ? review.result.total_time_seconds : (state.chronoFinal ?? elapsedSeconds());
   $("#sheetBody").innerHTML = `
     <div style="margin-bottom:10px;font-size:.9rem;color:#5a6a73">
       Score : <strong>${state.totalScore}</strong> · Négatif : <strong>${state.sumNeg}</strong>
-      · Temps total : <strong>${fmtChrono(state.chronoFinal ?? elapsedSeconds())}</strong>
+      · Temps total : <strong>${fmtChrono(tempsTotal)}</strong>
     </div>
     <div class="sheet-scroll" style="overflow:auto">
     <table style="width:100%;border-collapse:collapse;font-size:.9rem;white-space:nowrap">
@@ -8593,6 +8617,7 @@ if (headerAccueilLink) {
 // ── Navigation tournoi ──────────────────────────────────────────────────────
 window.goBackToTournament = function() {
   if (state.live) { location.href = "../index.html#tab=direct"; return; }   // direct FFSc
+  if (tournoiNoel) { location.href = "../noel/"; return; }   // tournoi de Noël : sa page (résultat, classement)
   const tid = state._soloTid || TOURNAMENT_ID;
   pauseAndNavigate(tid ? `../index.html#tid=${tid}` : "../index.html#tab=prepared");
 };
@@ -8839,6 +8864,11 @@ $("#btnAbandon").onclick = () => {
 // Défile les coups restants en révélant le top à chaque fois (sans pénalité de temps)
 function abandonRest() {
   if (state.chronoFinal != null) return;
+  if (state.pauseDemandee) { state.pauseDemandee = false; $("#btnPause")?.classList.remove("pause-demandee"); }
+  if (state._coupClos) {   // clic juste après un top révélé : on passe d'abord au tirage suivant
+    nextMove();
+    if (state._coupClos) return;   // partie finie
+  }
   if (!state.topMove) return;
   // Marquer la partie comme abandonnée (filtrée des stats "meilleur temps")
   state.abandoned = true;
