@@ -33,6 +33,7 @@ function choisitAmbiance(amb, memorise = true) {
   if (memorise) try { localStorage.setItem(CLE_AMBIANCE, amb); } catch {}
   noel.ambiance(amb === "noel"); nohell.ambiance(amb === "nohell");
   document.querySelectorAll(".nl-amb").forEach(b => { b.classList.toggle("actif", b.dataset.amb === amb); b.setAttribute("aria-pressed", String(b.dataset.amb === amb)); });
+  $("nlEtiquette").innerHTML = amb === "nohell" ? "No Hell !<small>Ouvre si tu l'oses</small>" : "Joyeux Noël !<small>Ouvre-moi</small>";
   // bouton son de l'ambiance rangé dans la carte « Ton ambiance » (il ne flotte pas sur les personnages)
   document.querySelectorAll("body > .noel-son").forEach(b => $("nlSon").append(b));
   const id = idPlaylist(PLAYLISTS[amb]);
@@ -179,7 +180,10 @@ function afficheCadeau() {
     essaie(0);
   }
   dernierEtat = e;
-  $("nlCadeau").className = `nl-cadeau ${e === "ouvert" && !finie() ? "pret" : e === "avant" ? "secoue" : ""}`;
+  const pret = e === "ouvert" && !finie() && partie && tournoi;
+  $("nlCadeau").className = `board nl-grille ${pret ? "pret" : e === "avant" ? "rebondit" : ""}`;
+  $("nlCadeau").onclick = pret ? () => { location.href = `../scrabble/game.html?prepared=${partie.id}&tid=${tournoi.id}`; } : null;
+  $("nlCadeau").title = pret ? "Ouvrir le cadeau" : "";
   const dateOuv = new Date(NOEL_OUVERTURE).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
   const lien = partie && tournoi ? `../scrabble/game.html?prepared=${partie.id}&tid=${tournoi.id}` : null;
   let quand = "", action = "";
@@ -187,7 +191,11 @@ function afficheCadeau() {
     quand = `Le cadeau s'ouvre le <b>25 décembre à minuit</b> (${echappe(dateOuv)}, heure de Paris). En attendant, choisis ton ambiance et écoute la playlist !`;
     action = `<button class="nl-btn nl-ouvrir" type="button" disabled title="Le cadeau s'ouvre le 25 décembre à minuit">🎁 Ouvrir le cadeau</button>`;
   } else if (e === "ouvert") {
-    if (!lien) {
+    if (!lien && essai()) {   // stof en essai : dire ce qui manque
+      quand = !tournoi ? "🧪 Essai : aucun tournoi de Noël dans la base. Exécute <b>noel-creation.sql</b> dans Supabase (SQL Editor), puis recharge la page."
+        : "🧪 Essai : le tournoi existe, mais la base ne livre pas sa partie à ce compte (verrou d'avant minuit ou partie absente).";
+      action = `<button class="nl-btn nl-ouvrir" type="button" disabled>🎁 Ouvrir le cadeau</button>`;
+    } else if (!lien) {
       quand = "Le père Noël termine d'emballer la partie… Reviens dans quelques minutes.";
       action = `<button class="nl-btn nl-ouvrir" type="button" disabled>🎁 Ouvrir le cadeau</button>`;
     } else if (finie()) {

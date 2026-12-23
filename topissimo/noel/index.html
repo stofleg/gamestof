@@ -55,6 +55,29 @@
   .nl-apercu { position: sticky; top: 0; z-index: 2000; background: #ffd36b; color: #3a1a00; font: 700 .85rem Inter, sans-serif; text-align: center; padding: 4px; }
 
   /* le cadeau et le compte à rebours */
+  /* grille empaquetée (mêmes papier, ruban et nœud que la page de jeu), qui rebondit */
+  .nl-page { max-width: 1160px; }
+  .nl-mise { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 34px; align-items: start; }
+  .nl-grille-zone { position: sticky; top: 30px; padding-top: 64px; }
+  .nl-grille { --taille: min(430px, 36vw); --cell-size: calc(var(--taille) / 15); width: var(--taille); height: var(--taille); padding: 0; display: block;
+    border-radius: 12px; background: #b3122a; box-shadow: 0 0 0 3px #e8c35a, 0 16px 36px rgba(0,0,0,.5); transform-origin: 50% 100%; }
+  body.theme-nohell .nl-grille { background: #151214; box-shadow: 0 0 0 3px #b3121f, 0 0 30px rgba(255,60,0,.35), 0 16px 36px rgba(0,0,0,.6); }
+  .nl-grille .cadeau-plat { cursor: default; }
+  .nl-grille.rebondit { animation: nl-rebond 3.2s ease-in-out infinite; }
+  .nl-grille.pret { animation: nl-rebond 1.3s ease-in-out infinite; cursor: pointer; }
+  .nl-grille.pret .cadeau-plat { cursor: pointer; }
+  @keyframes nl-rebond {
+    0%, 58%, 100% { transform: translateY(0) scale(1, 1); }
+    66% { transform: translateY(-18px) scale(.98, 1.03); }
+    74% { transform: translateY(0) scale(1.04, .95); }
+    81% { transform: translateY(-7px) scale(.99, 1.01); }
+    88% { transform: translateY(0) scale(1.01, .99); } }
+  @media (max-width: 860px) {
+    .nl-mise { grid-template-columns: 1fr; gap: 10px; }
+    .nl-grille-zone { position: static; padding-top: 46px; display: flex; justify-content: center; }
+    .nl-grille { --taille: min(300px, 74vw); }
+  }
+  @media (prefers-reduced-motion: reduce) { .nl-grille.rebondit, .nl-grille.pret { animation: none; } }
   .nl-cadeau-zone { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 8px 0 4px; text-align: center; }
   .nl-cadeau { position: relative; width: 150px; height: 130px; margin-top: 34px; }
   .nl-cadeau .boite { position: absolute; inset: 26px 8px 0; border-radius: 6px; background: linear-gradient(135deg, #d42a32, #8f141b); box-shadow: 0 12px 26px rgba(0,0,0,.45); }
@@ -105,6 +128,13 @@
 <body class="theme-noel">
 <main class="nl-page">
   <h1>🎄 Le tournoi de Noël</h1>
+  <div class="nl-mise">
+  <div class="nl-grille-zone">
+    <div class="board nl-grille rebondit" id="nlCadeau" aria-label="La grille du tournoi, emballée jusqu'au 25 décembre à minuit" role="img">
+      <div class="cadeau-plat"><div class="papier"><i class="ruban rv"></i><i class="ruban rh"></i><div class="etiquette" id="nlEtiquette">Joyeux Noël !<small>Ouvre-moi</small></div></div><div class="noeud"><svg viewBox="0 0 200 120" aria-hidden="true"><defs><linearGradient id="orNoeud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#e8c35a"/><stop offset="1" stop-color="#b8892a"/></linearGradient></defs><path d="M96 70 L60 118 L74 118 L84 104 L92 118 Z M104 70 L140 118 L126 118 L116 104 L108 118 Z" fill="#c99a3a"/><path d="M98 64 C70 20 18 18 22 52 C26 84 76 78 98 64 Z" fill="url(#orNoeud)" stroke="#a87a22" stroke-width="2"/><path d="M102 64 C130 20 182 18 178 52 C174 84 124 78 102 64 Z" fill="url(#orNoeud)" stroke="#a87a22" stroke-width="2"/><path d="M92 60 C70 40 44 36 40 52 M108 60 C130 40 156 36 160 52" stroke="#fff3c9" stroke-width="3" fill="none" opacity=".7"/><ellipse cx="100" cy="64" rx="13" ry="15" fill="url(#orNoeud)" stroke="#a87a22" stroke-width="2"/></svg></div></div>
+    </div>
+  </div>
+  <div class="nl-droite">
 
   <section class="nl-carte" id="nlAuth" hidden>
     <div class="nl-onglets">
@@ -136,7 +166,6 @@
         <span><span id="nlQui"></span> · <button class="nl-btn fantome" id="nlSortir" type="button">Se déconnecter</button></span>
       </div>
       <div class="nl-cadeau-zone">
-        <div class="nl-cadeau secoue" id="nlCadeau" aria-hidden="true"><i class="boite"></i><i class="couvercle"></i><i class="rv"></i><i class="rh"></i><span class="noeud">🎀</span></div>
         <div class="nl-rebours" id="nlRebours" role="timer" aria-live="off"></div>
         <p class="nl-quand" id="nlQuand"></p>
         <div id="nlAction"></div>
@@ -158,6 +187,8 @@
       <h2>🏆 Classement</h2>
       <div id="nlClassement"></div>
     </section>
+  </div>
+  </div>
   </div>
 </main>
 <script src="../config.js"></script>
