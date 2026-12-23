@@ -1,6 +1,6 @@
 // Lecteur Spotify des ambiances Noël et No Hell ! : à la place de la playlist intégrée, un
 // lecteur Spotify (intégration officielle open.spotify.com/embed) flotte en bas à droite.
-//  • PLAYLISTS : la playlist de chaque ambiance, pour tous les joueurs (lien Spotify ou identifiant).
+//  • PLAYLISTS : la playlist (ou l'album) de chaque ambiance, pour tous les joueurs (lien Spotify ou identifiant).
 //    Vide = la playlist intégrée (noel-morceaux.js, nohell-morceaux.js) reste jouée.
 //  • stof (mode admin) peut essayer une autre playlist dans ⚙️ Paramètres : gardée dans son
 //    navigateur seulement (clé topissimo:spotify:<ambiance>), elle passe avant PLAYLISTS.
@@ -8,18 +8,21 @@
 // Connecté à Spotify dans ce navigateur, il entend les morceaux en entier ; sinon, des extraits
 // de 30 s. Les effets sonores (grelots, ho ho ho…) restent ceux de l'ambiance.
 export const PLAYLISTS = {
-  noel: "",
+  noel: "album/3QytvJQrCIXQoTKy265eIS",     // https://open.spotify.com/album/3QytvJQrCIXQoTKy265eIS (un album)
   nohell: "3iPks7d617sYEnoyUtQfXu",   // https://open.spotify.com/playlist/3iPks7d617sYEnoyUtQfXu (playlist metal)
 };
 const NOMS = { noel: "Noël", nohell: "No Hell !" };
 const cleEssai = amb => `topissimo:spotify:${amb}`;
 
-/** Identifiant de playlist tiré d'un lien (open.spotify.com/…/playlist/ID?si=…), d'une URI
- *  (spotify:playlist:ID) ou de l'identifiant seul ; null si ce n'en est pas un. */
+/** Ce qu'il faut jouer, sous la forme « playlist/ID » ou « album/ID », tiré d'un lien
+ *  (open.spotify.com/…/playlist/ID?si=…, …/album/ID), d'une URI (spotify:album:ID) ou d'un
+ *  identifiant seul (pris pour une playlist) ; null si ce n'en est pas un. */
 export function idPlaylist(texte) {
   const t = String(texte || "").trim();
-  const m = t.match(/playlist[/:]([A-Za-z0-9]{10,40})/) || t.match(/^([A-Za-z0-9]{22})$/);
-  return m ? m[1] : null;
+  const m = t.match(/(playlist|album)[/:]([A-Za-z0-9]{10,40})/);
+  if (m) return `${m[1]}/${m[2]}`;
+  const seul = t.match(/^([A-Za-z0-9]{22})$/);
+  return seul ? `playlist/${seul[1]}` : null;
 }
 export function essai(amb) { try { return localStorage.getItem(cleEssai(amb)) || ""; } catch { return ""; } }
 export function changeEssai(amb, texte) {
@@ -49,7 +52,7 @@ export function affiche(amb, on) {
   actuelle = amb;
   panneau = document.createElement("div");
   panneau.className = `spotify-lecteur sp-${amb}`; panneau.dataset.id = id;
-  panneau.innerHTML = `<iframe title="Playlist Spotify ${NOMS[amb]}" src="https://open.spotify.com/embed/playlist/${id}?utm_source=generator&theme=0"
+  panneau.innerHTML = `<iframe title="Playlist Spotify ${NOMS[amb]}" src="https://open.spotify.com/embed/${id}?utm_source=generator&theme=0"
     width="100%" height="80" frameborder="0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`;
   bascule = document.createElement("button");
   bascule.type = "button"; bascule.className = `noel-son spotify-bascule${amb === "nohell" ? " nh-son" : ""}`; bascule.textContent = "🎵";

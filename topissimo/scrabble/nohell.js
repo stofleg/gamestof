@@ -10,10 +10,10 @@
 //  - Décor : braises qui montent, guirlande de flammes, paysage infernal (nohell-decor.js).
 //  Le son ne démarre qu'après une première interaction et se coupe avec 🔊/🔇 (choix mémorisé).
 // ============================================================
-import { decor, traineauPasse, CSS_DECOR } from "./nohell-decor.js?v=515";
-import { CSS_DECOR as CSS_DECOR_NOEL } from "./noel-decor.js?v=515";
-import { MORCEAUX_NOHELL } from "./nohell-morceaux.js?v=515";
-import * as spotify from "./spotify.js?v=515";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
+import { decor, traineauPasse, CSS_DECOR } from "./nohell-decor.js?v=516";
+import { CSS_DECOR as CSS_DECOR_NOEL } from "./noel-decor.js?v=516";
+import { MORCEAUX_NOHELL } from "./nohell-morceaux.js?v=516";
+import * as spotify from "./spotify.js?v=516";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
 const CLE = "topissimo:nohell-son";
 let ctx = null, maitre = null, actif = false, bouton = null, passer = null, legende = null;
 let coupe = (() => { try { return localStorage.getItem(CLE) === "off"; } catch { return false; } })();
