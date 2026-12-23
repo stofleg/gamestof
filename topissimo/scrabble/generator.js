@@ -11,8 +11,9 @@ import {
   emptyBoard, LETTER_BAG, drawForDuplicate, applyMove,
   bagTotalVowels, bagTotalConsonants, GAME_MODES, layoutPourMode, snakeEndpointsAfter, gigogneRackSize,
   bagFor, valuesFor, setLetterValues, LETTER_VALUE, isCrossingCell, wordHiddenCount,
-  drawVowelRack, MARATHON_GAMES, consonnesDisponibles, jokersDisponibles, tireOeufs,
+  drawVowelRack, MARATHON_GAMES, consonnesDisponibles, jokersDisponibles, tireOeufs, setGeometrie, GEO_CLASSIQUE,
 } from "./engine.js?v=517";
+import { GEO_CUBE, coupRegleCube } from "./cube.js?v=517";
 import { findTopRanked, findTop, snakeBestTop } from "./topfinder.js?v=517";
 import { decoupeRegions } from "./puzzle-pieces.js?v=517";
 
@@ -29,6 +30,15 @@ const VOWELS_GEN = new Set(["A", "E", "I", "O", "U", "Y"]);
  * @returns {object} { moves: [...], totalTopScore }
  */
 export function generateGame(dict, options = {}, onProgress = null) {
+  // Grille cube (tournoi de Noël) : la partie se joue sur le patron du cube (géométrie du moteur),
+  // remise ensuite en grille classique pour le reste de la page.
+  if (GAME_MODES[options.mode]?.cube) {
+    setGeometrie(GEO_CUBE);
+    try { return generePartie(dict, options, onProgress); } finally { setGeometrie(GEO_CLASSIQUE); }
+  }
+  return generePartie(dict, options, onProgress);
+}
+function generePartie(dict, options = {}, onProgress = null) {
   const modeKey = options.mode || "duplicate";
   const mode = GAME_MODES[modeKey] || GAME_MODES.duplicate;
 
@@ -40,7 +50,7 @@ export function generateGame(dict, options = {}, onProgress = null) {
     const allMoves = [];
     let totalTop = 0;
     for (let g = 0; g < MARATHON_GAMES; g++) {
-      const sub = generateGame(dict, { ...options, mode: "duplicate" }, null);
+      const sub = generePartie(dict, { ...options, mode: "duplicate" }, null);
       (sub.moves || []).forEach((mv, i) => {
         allMoves.push({ ...mv, g: g + 1, ...(g > 0 && i === 0 ? { newGame: true } : {}) });
       });
@@ -55,7 +65,7 @@ export function generateGame(dict, options = {}, onProgress = null) {
   if (mode.sablier && !options._sablierEssai) {
     let plusCourte = null;
     for (let essai = 0; essai < 40; essai++) {
-      const g = generateGame(dict, { ...options, _sablierEssai: true }, onProgress);
+      const g = generePartie(dict, { ...options, _sablierEssai: true }, onProgress);
       if (g.moves.length <= 24) return g;
       if (!plusCourte || g.moves.length < plusCourte.moves.length) plusCourte = g;
     }
@@ -180,7 +190,8 @@ export function generateGame(dict, options = {}, onProgress = null) {
       const forceJoker = withJoker && spareJokers > 0 && !jokerInRack;
       const regularTarget = forceJoker ? target - 1 : target;
       kept = rack.map(t => t.letter);
-      const result = drawForDuplicate(bag, kept, moveNo, regularTarget, { minVowels: mode.minVowels, minCons: mode.minCons });
+      // grille cube : « 2 voyelles et 2 consonnes » jusqu'au coup 109 (6 jeux de jetons)
+      const result = drawForDuplicate(bag, kept, mode.cube ? coupRegleCube(moveNo) : moveNo, regularTarget, { minVowels: mode.minVowels, minCons: mode.minCons });
       if (result.failed) { endNow = true; break; }
       bag = result.bag;
       if (result.fresh) rack = rack.filter(t => t.letter === "?");
@@ -326,7 +337,7 @@ export function generateGame(dict, options = {}, onProgress = null) {
 
     if (onProgress) onProgress(Math.min(0.95, moveNo / estimatedMoves));
     moveNo++;
-    if (moveNo > 40) break; // garde-fou
+    if (moveNo > (mode.cube ? 400 : 40)) break; // garde-fou (grille cube : 6 jeux de jetons, bien plus de coups)
   }
 
   if (onProgress) onProgress(1);

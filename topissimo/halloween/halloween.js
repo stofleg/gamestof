@@ -2,7 +2,7 @@
 //  directement les parties du tournoi et le classement. Les comptes créés ici
 //  sont des comptes « halloween » : la base ne leur ouvre que les tournois
 //  publics (cf. schema-halloween.sql), et Topissimo les renvoie ici.
-import { modeDisplayName, modeNomOrigine, ecranMobile, MSG_MORT_MOBILE, pointsJigsaw, MORT_CLOS } from "../scrabble/engine.js?v=517";
+import { modeDisplayName, modeNomOrigine, ecranMobile, MSG_MORT_MOBILE, pointsJigsaw, MORT_CLOS, estTournoiNoel } from "../scrabble/engine.js?v=517";
 
 const $ = id => document.getElementById(id);
 const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
@@ -104,8 +104,8 @@ $("hwSortir").onclick = async () => {
 // --- tournoi -----------------------------------------------------------------------
 async function afficheTournoi() {
   const { data: tournois } = await sb.from("tournaments").select("id,name,archived_at")
-    .eq("est_public", true).is("archived_at", null).order("id", { ascending: false }).limit(1);
-  const t = tournois?.[0];
+    .eq("est_public", true).is("archived_at", null).order("id", { ascending: false }).limit(10);
+  const t = (tournois || []).find(x => !estTournoiNoel(x));   // le tournoi de Noël a sa page (noel/)
   if (!t) { $("hwParties").innerHTML = "<p>Le tournoi n'a pas encore commencé. Reviens bientôt… si tu l'oses.</p>"; return; }
   $("hwTitre").textContent = MORT_CLOS ? `${t.name} — terminé` : t.name;
   if (MORT_CLOS && $("hwClassement").previousElementSibling) $("hwClassement").previousElementSibling.textContent = "🏆 Classement final";

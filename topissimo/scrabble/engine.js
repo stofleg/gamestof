@@ -293,6 +293,17 @@ export function gigogneRackSize(moveNo) {
  *  page de jeu, Jigsaw) ; résultats, classements et « Revoir » restent consultables. Remettre
  *  à false pour ouvrir un nouveau tournoi de la Mort. */
 export const MORT_CLOS = true;
+// Tournoi de Noël (grille cube, page publique noel/) : un tournoi public (est_public) dont le nom
+// contient « Noël ». Le cadeau s'ouvre le 25/12/2026 à 00:00 et le tournoi ferme le 6/1/2027 à
+// 23:59 (heure de Paris). Avant l'ouverture : inscription, compte à rebours et playlists seulement.
+// Essai par stof avant l'heure : noel/?essai (clé topissimo:noel-essai), pages de jeu comprises.
+export const NOEL_OUVERTURE = Date.UTC(2026, 11, 24, 23, 0, 0);   // 25/12/2026 00:00 à Paris (UTC+1)
+export const NOEL_FERMETURE = Date.UTC(2027, 0, 6, 23, 0, 0);     // 6/1/2027 24:00 à Paris
+export const estTournoiNoel = t => !!t && /no[eë]l/i.test(t.name || "");
+/** État du tournoi de Noël à l'instant `maintenant` : "avant", "ouvert" ou "termine". */
+export function etatNoel(maintenant = Date.now()) {
+  return maintenant < NOEL_OUVERTURE ? "avant" : maintenant < NOEL_FERMETURE ? "ouvert" : "termine";
+}
 
 /** Formules du tournoi de la Mort, proposées à l'entraînement à tous les joueurs du club. */
 export const FORMULES_MORT = ["6lettres", "7sur15", "jokerpayant", "horizvert", "topsoustop", "infjoker", "grillerandom",

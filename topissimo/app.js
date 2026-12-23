@@ -2679,7 +2679,7 @@ window.purgeCurrentTournament = () => purgeTournament(currentTournamentId).then(
 window.renameCurrentTournament = async () => {
   if (!superAdmin()) return;
   if (!currentTournamentId) return;
-  const current = ($("#tournamentDetailTitle").textContent || "").replace(/^(🏟|💀)\s*/u, "");
+  const current = ($("#tournamentDetailTitle").textContent || "").replace(/^(🏟|💀|🎄)\s*/u, "");
   const name = prompt("Nouveau nom du tournoi :", current);
   if (name == null) return;                       // annulé
   const trimmed = name.trim();
@@ -2706,11 +2706,14 @@ async function loadTournamentDetail(tournamentId) {
 
   const { data: t } = await sb.from("tournaments").select("*").eq("id", tournamentId).maybeSingle();
   if (!t) { backToTournaments(); return; }
-  $("#tournamentDetailTitle").textContent = `${t.est_public ? "💀" : "🏟"} ${t.name}${t.est_public && (await import("./scrabble/engine.js?v=517")).MORT_CLOS ? " — terminé 🏁" : ""}`;
+  // Tournoi public : celui de la Mort (Halloween)… sauf le tournoi de Noël, public lui aussi.
+  const noelT = !!t.est_public && /no[eë]l/i.test(t.name || "");
+  const mort = !!t.est_public && !noelT;
+  $("#tournamentDetailTitle").textContent = `${mort ? "💀" : noelT ? "🎄" : "🏟"} ${t.name}${mort && (await import("./scrabble/engine.js?v=517")).MORT_CLOS ? " — terminé 🏁" : ""}`;
   // Tournoi de la Mort (public) : ambiance Halloween sur la page du tournoi.
-  document.body.classList.toggle("tournoi-mort", !!t.est_public);
+  document.body.classList.toggle("tournoi-mort", mort);
   // Mémorisé : les pages de jeu posent alors le thème Halloween dès leur premier affichage.
-  if (t.est_public) try { const l = JSON.parse(localStorage.getItem("topissimo:tournoisMort") || "[]"); if (!l.includes(String(t.id))) localStorage.setItem("topissimo:tournoisMort", JSON.stringify([...l, String(t.id)].slice(-20))); } catch {}
+  if (mort) try { const l = JSON.parse(localStorage.getItem("topissimo:tournoisMort") || "[]"); if (!l.includes(String(t.id))) localStorage.setItem("topissimo:tournoisMort", JSON.stringify([...l, String(t.id)].slice(-20))); } catch {}
 
   const { data: gamesRaw, error } = await sb.from("prepared_games")
     .select("id,name,mode,with_joker,time_per_move,created_at")
@@ -2732,9 +2735,10 @@ async function loadTournamentDetail(tournamentId) {
   // S'assurer qu'au moins une ligne de formule est présente dans le générateur.
   if (canGenerate() && $("#pgRecipe") && !$("#pgRecipe").children.length) pgAddRecipeLine();
 
-  const { modeDisplayName, modeNomOrigine, ecranMobile, MSG_MORT_MOBILE, MORT_CLOS } = await import("./scrabble/engine.js?v=517");
-  const mortClos = !!t.est_public && MORT_CLOS;   // tournoi de la Mort terminé : plus de partie à lancer
-  const mortMobile = !!t.est_public && ecranMobile();   // Tournoi de la Mort sur téléphone/tablette : Jigsaw seulement sur ordinateur
+  const { modeDisplayName, modeNomOrigine, ecranMobile, MSG_MORT_MOBILE, MORT_CLOS, etatNoel } = await import("./scrabble/engine.js?v=517");
+  const noelFerme = noelT ? etatNoel() : "ouvert";   // tournoi de Noël : cadeau fermé avant le 25/12 minuit, clos après le 6/1
+  const mortClos = mort && MORT_CLOS;   // tournoi de la Mort terminé : plus de partie à lancer
+  const mortMobile = mort && ecranMobile();   // Tournoi de la Mort sur téléphone/tablette : Jigsaw seulement sur ordinateur
   const btnStyle = "text-decoration:none;padding:5px 10px;border-radius:6px;font-weight:600;font-size:.85rem";
   const admin = superAdmin();     // stof en mode admin : joue + teste + supprime
   const genOnly = isAdmin();       // compte "admin" : génération seule, pas de jeu
@@ -2786,7 +2790,7 @@ async function loadTournamentDetail(tournamentId) {
     const played = playedIds.has(g.id);
     const suspended = !played && (suspendedSrv.has(g.id) || suspendedPrepared(g.id));
     // Tournoi de la Mort : Jigsaw se joue en DERNIER, une fois toutes les autres parties terminées.
-    const resteAvantJigsaw = t.est_public && g.mode === "puzzle" && !played
+    const resteAvantJigsaw = mort && g.mode === "puzzle" && !played
       ? (games || []).filter(x => x.mode !== "puzzle" && !playedIds.has(x.id)).length : 0;
     const lienTs = `ensureFreshAndNavigate('scrabble/game.html?prepared=${g.id}&tid=${currentTournamentId}')`;
     const action = genOnly
@@ -2809,6 +2813,8 @@ async function loadTournamentDetail(tournamentId) {
             : `<button style="${btnStyle};background:var(--soft);color:var(--ink-soft);border:none;opacity:.5;cursor:not-allowed" disabled title="À jouer d'abord en mode stof">🧪 Tester</button>`)
       : mortClos && !played
         ? `<span style="${btnStyle};background:var(--soft);color:var(--ink-soft)" title="Le tournoi de la Mort est terminé">🏁 Terminé</span>`
+      : noelFerme !== "ouvert" && !played
+        ? `<span style="${btnStyle};background:var(--soft);color:var(--ink-soft)" title="${noelFerme === "avant" ? "Le cadeau s'ouvre le 25 décembre à minuit" : "Le tournoi de Noël est terminé"}">${noelFerme === "avant" ? "🎁 Le 25/12 à minuit" : "🏁 Terminé"}</span>`
       : mortMobile && !played && g.mode === "puzzle"
         ? `<span style="${btnStyle};background:var(--soft);color:var(--ink-soft)" title="${escapeHtml(MSG_MORT_MOBILE)}">💻 sur ordinateur</span>`
       : resteAvantJigsaw
@@ -2831,7 +2837,7 @@ async function loadTournamentDetail(tournamentId) {
   // Regroupement des parties par TYPE (formule + temps).
   const catKey = g => `${g.mode}|${g.with_joker ? 1 : 0}|${g.time_per_move || 0}`;
   // Tournoi de la Mort : titre Halloween suivi du nom de la formule (ex. « Scream (Voyelles) »).
-  const nomFormule = (m, j) => t.est_public ? `${modeDisplayName(m, j, true)} (${modeNomOrigine(m)})` : modeDisplayName(m, j);
+  const nomFormule = (m, j) => mort ? `${modeDisplayName(m, j, true)} (${modeNomOrigine(m)})` : modeDisplayName(m, j);
   const catLabel = g => `${nomFormule(g.mode, g.with_joker)} · ${g.time_per_move ? g.time_per_move + ' s' : 'illimité'}`;
   const groups = []; const byKey = {};
   for (const g of (games || [])) {
@@ -2840,7 +2846,7 @@ async function loadTournamentDetail(tournamentId) {
     byKey[k].games.push(g);
   }
   // Tournoi de la Mort : la carte de Jigsaw (jouée en dernier) toujours en fin de liste.
-  if (t.est_public) groups.sort((a, b) => (a.games[0].mode === "puzzle") - (b.games[0].mode === "puzzle"));
+  if (mort) groups.sort((a, b) => (a.games[0].mode === "puzzle") - (b.games[0].mode === "puzzle"));
 
   // Panneau : progression de tous les joueurs (barre + fraction + négatif en cours).
   const total = gameIds.length;
@@ -2880,7 +2886,7 @@ async function loadTournamentDetail(tournamentId) {
     <div class="mort-avert" role="note">
       <strong>💻 Jigsaw sur ordinateur</strong>
       ${escapeHtml(MSG_MORT_MOBILE)} Les autres parties se jouent aussi sur téléphone et tablette.
-    </div>` : "") + (t.est_public ? `
+    </div>` : "") + (mort ? `
     <div class="mort-avert" role="note">
       <strong>☠️ Parties impossibles à quitter en cours de coup</strong>
       Si tu quittes une partie commencée (retour, autre page, fermeture de l'onglet), elle compte comme
@@ -2891,7 +2897,7 @@ async function loadTournamentDetail(tournamentId) {
   $("#pgBody").innerHTML = avertMort + progHTML + groupsHTML;
 
   loadTournamentStats(tournamentId, games || []);
-  loadTournamentLeaderboard(tournamentId, games || [], t.name, nomFormule, { scoreMort: !!t.est_public });
+  loadTournamentLeaderboard(tournamentId, games || [], t.name, nomFormule, { scoreMort: mort });
 }
 
 // Classement d'UNE partie : modale listant les joueurs ayant déjà joué cette
@@ -3811,6 +3817,7 @@ const PG_SUPER_OPTIONS = `
     <option value="lettrechoix">Tirage complétif (dé)</option>
     <option value="invasion">Invasion</option>
     <option value="puzzle">Grille puzzle (Jigsaw — à placer en dernier)</option>
+    <option value="cube">Grille cube (tournoi de Noël — génération ≈ 1 à 2 min)</option>
   </optgroup>`;
 // Les formules superoriginales ne sont proposées qu'au pseudo « stof ».
 function pgModeOptions() { return PG_STD_OPTIONS + (superAdmin() ? PG_SUPER_OPTIONS : ""); }
@@ -3822,7 +3829,7 @@ const PG_DEFAULT_TIME = {
   duplicate: 120, blitz: 60, "7sur8": 120, "7et8": 120, "789": 120,
   "6lettres": 66, hyperblitz: 30, "7sur15": 240, jokerpayant: 120,
   horizvert: 120, topsoustop: 180, infjoker: 120, grillerandom: 120, grillecoeur: 120, paques: 120, lettrechoix: 120, sablier: 120, gigogne: 120, anglaise: 120, lettrecachee: 120, voyelles: 120, marathon: 120,
-  invasion: 120, puzzle: 120,
+  invasion: 120, puzzle: 120, cube: 240,
 };
 const pgDefaultTime = (mode) => PG_DEFAULT_TIME[mode] ?? 120;
 
@@ -4547,10 +4554,11 @@ async function onSignedIn() {
       player = created;
     }
   }
-  // Joueur du tournoi public : il n'a accès qu'à la page du tournoi.
+  // Joueur du tournoi public : il n'a accès qu'à la page du tournoi (Halloween étant terminé :
+  // celle du tournoi de Noël).
   if (!player || player.scope === "halloween") {
-    localStorage.setItem("currentScope", "halloween");
-    location.replace("halloween/");
+    localStorage.setItem("currentScope", "noel");
+    location.replace("noel/");
     return;
   }
   localStorage.setItem("currentScope", "club");

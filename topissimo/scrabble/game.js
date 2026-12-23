@@ -30,7 +30,8 @@ import {
   setLetterValues, letterValue, valuesFor, bagFor, isCrossingCell, wordHiddenCount,
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
-  geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT } from "./engine.js?v=517";
+  geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=517";
 import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=517";
 import * as cubeVue from "./cube-vue.js?v=517";
 import { icosaedre } from "./icosaedre.js?v=517";
@@ -76,10 +77,13 @@ const review = {
 //   ?prepared=ID → jouer la partie pré-tirée
 //   ?review=ID   → revoir une partie déjà jouée (lecture seule)
 const URL_PARAMS = new URLSearchParams(location.search);
-// Joueur du tournoi public (Halloween) : uniquement les parties de son tournoi,
-// en thème Halloween, et retour vers la page du tournoi.
-const PUBLIC_EVENT = localStorage.getItem("currentScope") === "halloween";
-if (PUBLIC_EVENT && !URL_PARAMS.get("prepared") && !URL_PARAMS.get("review")) location.replace("../halloween/");
+// Joueur d'un tournoi public : uniquement les parties de son tournoi, et retour vers la page
+// du tournoi. Halloween (thème imposé) ou Noël (page noel/ : ambiance Noël ou No Hell !).
+// En base, les deux sont des comptes « publics » (scope 'halloween') ; currentScope dit d'où vient le joueur.
+const PUBLIC_NOEL = localStorage.getItem("currentScope") === "noel";
+const PUBLIC_EVENT = PUBLIC_NOEL || localStorage.getItem("currentScope") === "halloween";
+const PAGE_PUBLIQUE = PUBLIC_NOEL ? "../noel/" : "../halloween/";
+if (PUBLIC_EVENT && !URL_PARAMS.get("prepared") && !URL_PARAMS.get("review")) location.replace(PAGE_PUBLIQUE);
 const PREPARED_ID = URL_PARAMS.get("prepared");
 // TopSping sans tournoi (stof en mode admin) : game.html?topsping=<réserve>, rien n'est enregistré.
 const TOPSPING_TEST = URL_PARAMS.get("topsping");
@@ -605,7 +609,8 @@ async function ouvreCadeau() {
  *  No Hell ! (la version metal). Choix mémorisé ; on en change dans ⚙️ (Couleurs). */
 const CLE_AMBIANCE = "topissimo:ambiance-noel";
 async function proposeAmbianceNoel() {
-  if (!document.querySelector('#optColorTheme option[value="nohell"]')) return;   // réservé (stof) pour l'instant
+  // tournoi de Noël : pour tous ; ailleurs (grille cube à l'entraînement) : stof seulement
+  if (!tournoiNoel && !document.querySelector('#optColorTheme option[value="nohell"]')) return;
   let deja = null; try { deja = localStorage.getItem(CLE_AMBIANCE); } catch {}
   if (deja) return;
   const choix = await new Promise(ok => {
@@ -620,7 +625,7 @@ async function proposeAmbianceNoel() {
           <button type="button" class="amb-carte amb-nohell" data-amb="nohell"><span class="amb-ico">🤘</span><b>No Hell !</b>
             <small>Noël version metal : guitares saturées, braises, et le père Noël en blouson clouté.</small></button>
         </div>
-        <p class="regles-pied">Tu pourras en changer dans ⚙️ (Couleurs).</p>
+        <p class="regles-pied">${PUBLIC_NOEL ? "Tu pourras en changer sur la page du tournoi." : "Tu pourras en changer dans ⚙️ (Couleurs)."}</p>
       </div>`;
     fond.querySelectorAll(".amb-carte").forEach(b => b.onclick = () => { fond.remove(); ok(b.dataset.amb); });
     document.body.appendChild(fond);
@@ -1374,8 +1379,9 @@ const VOYELLES_SET = ["A","E","I","O","U","Y"];
 // (un joker remplacé par une vraie lettre redevient disponible : il ne consomme
 //  un joker que s'il reste blanc sur le plateau.)
 function computeRemainingBagFromBoard() {
-  const counts = { ...LETTER_BAG };
-  const jokerTotal = LETTER_BAG["?"] || 0;
+  const sac = currentMode().jeux ? bagFor(state.settings.gameMode) : LETTER_BAG;   // grille cube : 6 jeux de jetons
+  const counts = { ...sac };
+  const jokerTotal = sac["?"] || 0;
   let boardBlanks = 0;
   for (let r = 0; r < state.board.length; r++) {
     for (let c = 0; c < state.board[r].length; c++) {
@@ -1871,12 +1877,17 @@ function applyRackPos() {
 }
 // Parties du tournoi de la Mort (voir majTitresMort plus bas).
 // Valeur provisoire reprise du thème posé avant l'affichage (game.html), confirmée par majTitresMort.
-let titresMort = PUBLIC_EVENT || document.body.classList.contains("theme-halloween");
+let titresMort = (PUBLIC_EVENT && !PUBLIC_NOEL) || document.body.classList.contains("theme-halloween");
+// Partie du tournoi de Noël (voir majTitresMort) : ambiance Noël ou No Hell !, au choix du joueur.
+let tournoiNoel = PUBLIC_NOEL;
+const ambianceChoisie = () => { try { return localStorage.getItem("topissimo:ambiance-noel") === "nohell" ? "nohell" : "noel"; } catch { return "noel"; } };
 // Thème affiché : celui des réglages, sauf dans le tournoi de la Mort où Halloween est
-// imposé (sans toucher au réglage enregistré du joueur).
-const themeCouleur = () => (PUBLIC_EVENT || titresMort) ? "halloween" : state.settings.colorTheme;
+// imposé, et dans le tournoi de Noël (ambiance choisie) — sans toucher au réglage enregistré.
+const themeCouleur = () => titresMort ? "halloween"
+  : tournoiNoel ? (["noel", "nohell"].includes(state.settings.colorTheme) ? state.settings.colorTheme : ambianceChoisie())
+  : state.settings.colorTheme;
 function applyColorTheme() {
-  if (PUBLIC_EVENT) state.settings.colorTheme = "halloween";
+  if (PUBLIC_EVENT && !PUBLIC_NOEL) state.settings.colorTheme = "halloween";
   const theme = themeCouleur();
   document.body.classList.toggle("theme-duplijeu", theme === "duplijeu");
   document.body.classList.toggle("theme-halloween", theme === "halloween");
@@ -1901,19 +1912,21 @@ async function resultatsPartie(gameId, colonnes) {
 }
 let tournoiMortId = null;   // pour revenir à la page du tournoi (bouton Retour des règles)
 async function majTitresMort(tournamentId) {
-  titresMort = PUBLIC_EVENT;
+  titresMort = PUBLIC_EVENT && !PUBLIC_NOEL;
+  tournoiNoel = PUBLIC_NOEL;
   tournoiMortId = tournamentId || null;
-  if (!titresMort && tournamentId && window._sb) {
+  if (tournamentId && window._sb && (!PUBLIC_EVENT || PUBLIC_NOEL)) {
     try {
-      const { data } = await window._sb.from("tournaments").select("est_public").eq("id", tournamentId).maybeSingle();
-      titresMort = !!data?.est_public;
+      const { data } = await window._sb.from("tournaments").select("est_public,name").eq("id", tournamentId).maybeSingle();
+      tournoiNoel = estTournoiNoel(data);          // tournoi de Noël : public, mais pas « de la Mort »
+      titresMort = !!data?.est_public && !tournoiNoel;
       if (titresMort) try { const l = JSON.parse(localStorage.getItem("topissimo:tournoisMort") || "[]"); if (!l.includes(String(tournamentId))) localStorage.setItem("topissimo:tournoisMort", JSON.stringify([...l, String(tournamentId)].slice(-20))); } catch {}
     } catch { /* titres d'origine */ }
   }
   applyColorTheme();                                          // thème Halloween imposé
   // Joueur du club dans le tournoi de la Mort : « ← Tournoi » ramène à la page du tournoi.
   const home = document.getElementById("btnHome");
-  if (titresMort && !PUBLIC_EVENT && tournoiMortId && home) { home.href = `../index.html#tid=${tournoiMortId}`; home.textContent = "← Tournoi"; }
+  if ((titresMort || tournoiNoel) && !PUBLIC_EVENT && tournoiMortId && home) { home.href = `../index.html#tid=${tournoiMortId}`; home.textContent = "← Tournoi"; }
   renderGameTitle();
 }
 const nomFormule = (cle, joker) => modeDisplayName(cle, joker, titresMort);
@@ -4915,7 +4928,8 @@ function populateAdminModes() {
     const edOpt = document.querySelector('#optPlayMode option[value="editor"]');
     if (edOpt) edOpt.remove();
     // Thème Halloween : réservé au superadmin… et imposé au tournoi public.
-    if (PUBLIC_EVENT) { state.settings.colorTheme = "halloween"; applyColorTheme(); }
+    // (Tournoi de Noël : l'ambiance Noël / No Hell ! choisie s'applique d'elle-même, voir themeCouleur.)
+    if (PUBLIC_EVENT && !PUBLIC_NOEL) { state.settings.colorTheme = "halloween"; applyColorTheme(); }
     else {
       document.querySelector('#optColorTheme option[value="halloween"]')?.remove();
       document.querySelector('#optColorTheme option[value="noel"]')?.remove();   // thèmes Noël et No Hell : stof seulement
@@ -4924,7 +4938,7 @@ function populateAdminModes() {
     }
     if (PUBLIC_EVENT) {
       const home = $("#btnHome");
-      if (home) { home.href = "../halloween/"; home.textContent = "← Tournoi"; }
+      if (home) { home.href = PAGE_PUBLIQUE; home.textContent = "← Tournoi"; }
     }
     return;
   }
@@ -5160,7 +5174,7 @@ async function initGame() {
   if (PREPARED_ID && state.prepared?._pret && !state.started && REGLES[cleMode] && !currentMode().page && !reglesVues.has(cleMode)) {
     reglesVues.add(cleMode);
     const tid = tournoiMortId || TOURNAMENT_ID;
-    const retour = PUBLIC_EVENT ? "../halloween/" : `../index.html${tid ? `#tid=${tid}` : ""}`;
+    const retour = PUBLIC_EVENT ? PAGE_PUBLIQUE : `../index.html${tid ? `#tid=${tid}` : ""}`;
     afficheRegles(cleRegles(cleMode), titresMort ? nomFormule(cleMode, false) : null, titresMort ? modeNomOrigine(cleMode) : null, retour, "J'ai compris");
   }
 }
@@ -6251,6 +6265,7 @@ window.clearReviewPick = function() {
 };
 
 function posLabelMove(mv) {
+  if (enCube()) return posLabelCube(mv);   // grille cube : face + coordonnées de la face
   const letter = "ABCDEFGHIJKLMNO"[mv.row];
   const num = mv.col + 1;
   return mv.dir === "H" ? `${letter}${num}` : `${num}${letter}`;
@@ -6764,8 +6779,18 @@ async function loadPreparedGame(id) {
   await majTitresMort(data.tournament_id);
   // Tournoi de la Mort clos : on ne joue plus (« Revoir » reste possible).
   if (titresMort && MORT_CLOS && !isSuperAdminSession()) {
-    const dest = PUBLIC_EVENT ? "../halloween/" : `../index.html${data.tournament_id ? `#tid=${data.tournament_id}` : ""}`;
+    const dest = PUBLIC_EVENT ? PAGE_PUBLIQUE : `../index.html${data.tournament_id ? `#tid=${data.tournament_id}` : ""}`;
     showFeedback("error", "🏁 Le tournoi de la Mort est terminé", "Plus aucune partie ne peut être jouée. Retour au tournoi…");
+    setTimeout(() => { location.href = dest; }, 2500);
+    return new Promise(() => {});
+  }
+  // Tournoi de Noël : le cadeau ne s'ouvre que le 25/12 à minuit, et plus après le 6/1
+  // (stof peut essayer avant l'heure : noel/?essai). « Revoir » reste possible.
+  const etatT = tournoiNoel ? etatNoel() : "ouvert";
+  if (etatT !== "ouvert" && (localStorage.getItem("currentPseudo") || "").toLowerCase() !== "stof") {
+    const dest = PUBLIC_EVENT ? PAGE_PUBLIQUE : `../index.html${data.tournament_id ? `#tid=${data.tournament_id}` : ""}`;
+    if (etatT === "avant") showFeedback("error", "🎁 Patience !", "Le cadeau s'ouvre le 25 décembre à minuit. Retour au tournoi…");
+    else showFeedback("error", "🏁 Le tournoi de Noël est terminé", "Plus aucune partie ne peut être jouée. Retour au tournoi…");
     setTimeout(() => { location.href = dest; }, 2500);
     return new Promise(() => {});
   }
@@ -6787,6 +6812,9 @@ async function loadPreparedGame(id) {
   state.settings.gameMode = data.mode;
   state.settings.withJoker = data.with_joker;
   state.settings.timePerMove = data.time_per_move;
+  // Plateau refait avec la géométrie de la formule (grille cube : patron 45 × 60) — celui du
+  // début de la fonction suivait encore l'ancienne formule.
+  state.board = grilleVide();
   // Re-init du sac/jokers (initGame n'avait pas encore connaissance du mode pré-tiré)
   state.bag = { ...bagFor(state.settings.gameMode) };
   if (effJoker()) {
@@ -6832,7 +6860,7 @@ function bloqueMortMobile() {
   if (!titresMort || !state.prepared || review.active || isSuperAdminSession() || !currentMode().page || !ecranMobile()) return false;
   if (document.getElementById("mortMobile")) return true;
   const tid = tournoiMortId || TOURNAMENT_ID;
-  const retour = PUBLIC_EVENT ? "../halloween/" : `../index.html${tid ? `#tid=${tid}` : ""}`;
+  const retour = PUBLIC_EVENT ? PAGE_PUBLIQUE : `../index.html${tid ? `#tid=${tid}` : ""}`;
   const fond = document.createElement("div");
   fond.id = "mortMobile";
   fond.style.cssText = "position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.7)";
@@ -6876,7 +6904,7 @@ function startGame() {
     reglesVues.add(cleMode);
     state._reglesOuvertes = true;
     afficheRegles(cleRegles(cleMode), titresMort ? nomFormule(cleMode, false) : null, titresMort ? modeNomOrigine(cleMode) : null,
-      titresMort ? (PUBLIC_EVENT ? "../halloween/" : `../index.html${tournoiMortId ? `#tid=${tournoiMortId}` : ""}`) : null).then(() => { state._reglesOuvertes = false; startGame(); });
+      titresMort ? (PUBLIC_EVENT ? PAGE_PUBLIQUE : `../index.html${tournoiMortId ? `#tid=${tournoiMortId}` : ""}`) : null).then(() => { state._reglesOuvertes = false; startGame(); });
     return;
   }
   if (currentMode().page) {
