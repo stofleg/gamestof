@@ -2455,8 +2455,10 @@ async function loadTournaments() {
   if (!superAdmin()) q = q.is("archived_at", null);
   const { data: tournamentsRaw, error } = await q.order("created_at", { ascending: false });
   // Actifs d'abord, verrouillés ensuite.
-  const tournaments = (tournamentsRaw || []).slice().sort((a, b) =>
-    (a.archived_at ? 1 : 0) - (b.archived_at ? 1 : 0));
+  const { NOEL_VISIBLE_CLUB } = await import("./scrabble/engine.js?v=517");
+  const tournaments = (tournamentsRaw || []).slice()
+    .filter(t => NOEL_VISIBLE_CLUB || superAdmin() || !(t.est_public && /no[eë]l/i.test(t.name || "")))   // Noël : stof seul pour l'instant
+    .sort((a, b) => (a.archived_at ? 1 : 0) - (b.archived_at ? 1 : 0));
   if (error) {
     $("#tournamentsBody").innerHTML = `<tr><td colspan="4" class="muted">Erreur : ${error.message}<br>As-tu exécuté <code>schema-tournaments-archive.sql</code> ?</td></tr>`;
     return;
@@ -2708,6 +2710,7 @@ async function loadTournamentDetail(tournamentId) {
   if (!t) { backToTournaments(); return; }
   // Tournoi public : celui de la Mort (Halloween)… sauf le tournoi de Noël, public lui aussi.
   const noelT = !!t.est_public && /no[eë]l/i.test(t.name || "");
+  if (noelT && !superAdmin() && !(await import("./scrabble/engine.js?v=517")).NOEL_VISIBLE_CLUB) { backToTournaments(); return; }
   const mort = !!t.est_public && !noelT;
   $("#tournamentDetailTitle").textContent = `${mort ? "💀" : noelT ? "🎄" : "🏟"} ${t.name}${mort && (await import("./scrabble/engine.js?v=517")).MORT_CLOS ? " — terminé 🏁" : ""}`;
   // Tournoi de la Mort (public) : ambiance Halloween sur la page du tournoi.
