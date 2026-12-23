@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=524";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=524";
-import * as cubeVue from "./cube-vue.js?v=524";
-import { icosaedre } from "./icosaedre.js?v=524";
-import { Dictionary } from "./dictionary.js?v=524";
-import * as invasion from "./araignees.js?v=524";
-import { REGLES, afficheRegles } from "./regles.js?v=524";
-import * as sonHalloween from "./halloween-son.js?v=524";
-import * as noel from "./noel.js?v=524";
-import * as nohell from "./nohell.js?v=524";
-import * as spotify from "./spotify.js?v=524";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=524";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=524";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=525";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=525";
+import * as cubeVue from "./cube-vue.js?v=525";
+import { icosaedre } from "./icosaedre.js?v=525";
+import { Dictionary } from "./dictionary.js?v=525";
+import * as invasion from "./araignees.js?v=525";
+import { REGLES, afficheRegles } from "./regles.js?v=525";
+import * as sonHalloween from "./halloween-son.js?v=525";
+import * as noel from "./noel.js?v=525";
+import * as nohell from "./nohell.js?v=525";
+import * as spotify from "./spotify.js?v=525";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=525";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=525";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v524";
+const BUILD_VERSION = "garenna-v525";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -1296,7 +1296,7 @@ function paceActive() {
   // n'ont pas encore la clé, gardent le suivi activé.
   // Tournoi de la Mort : pas de classements intermédiaires, pour personne.
   if (PUBLIC_EVENT || titresMort || state.topsping) return false;
-  return !!(state.prepared && state.settings.showPace !== false
+  return !!(state.prepared && !tournoiNoel && state.settings.showPace !== false
     && !state.isPuzzle && !editorActive() && !review.active);
 }
 
@@ -1960,7 +1960,9 @@ function applyRackPos() {
 // Valeur provisoire reprise du thème posé avant l'affichage (game.html), confirmée par majTitresMort.
 let titresMort = (PUBLIC_EVENT && !PUBLIC_NOEL) || document.body.classList.contains("theme-halloween");
 // Partie du tournoi de Noël (voir majTitresMort) : ambiance Noël ou No Hell !, au choix du joueur.
-let tournoiNoel = PUBLIC_NOEL;
+// Comme titresMort, valeur provisoire reprise de l'habillage posé par game.html : sans elle, un membre
+// du club (ou stof) voyait l'interface habituelle le temps que la base confirme le tournoi.
+let tournoiNoel = PUBLIC_NOEL || document.body.classList.contains("tournoi-noel");
 const ambianceChoisie = () => { try { return localStorage.getItem("topissimo:ambiance-noel") === "nohell" ? "nohell" : "noel"; } catch { return "noel"; } };
 // Thème affiché : celui des réglages, sauf dans le tournoi de la Mort où Halloween est
 // imposé, et dans le tournoi de Noël (ambiance choisie) — sans toucher au réglage enregistré.
@@ -1998,7 +2000,7 @@ async function resultatsPartie(gameId, colonnes) {
 let tournoiMortId = null;   // pour revenir à la page du tournoi (bouton Retour des règles)
 async function majTitresMort(tournamentId) {
   titresMort = PUBLIC_EVENT && !PUBLIC_NOEL;
-  tournoiNoel = PUBLIC_NOEL;
+  tournoiNoel = PUBLIC_NOEL || document.body.classList.contains("tournoi-noel");   // provisoire, confirmé ci-dessous
   tournoiMortId = tournamentId || null;
   if (tournamentId && window._sb && (!PUBLIC_EVENT || PUBLIC_NOEL)) {
     try {
@@ -7148,7 +7150,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=524`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=525`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
