@@ -317,7 +317,7 @@ function statistiques(rs, duree) {
     const c = (parCoup[h.moveNo] ||= { joues: new Set(), tops: new Set() });
     c.joues.add(r.player_id); if (h.status === "top") c.tops.add(r.player_id);
   }
-  const st = Object.fromEntries(rs.map(r => [r.player_id, { r, solos: 0, antiSolos: 0, tops: 0, rates: 0, mofos: 0 }]));
+  const st = Object.fromEntries(rs.map(r => [r.player_id, { r, solos: 0, antiSolos: 0, tops: 0, rates: 0, mofos: 0, scrabblesRates: 0 }]));
   const soloOrdi = [];
   for (const [mv, c] of Object.entries(parCoup)) {
     if (c.joues.size < 2) continue;
@@ -326,10 +326,24 @@ function statistiques(rs, duree) {
     const rates = [...c.joues].filter(pid => !c.tops.has(pid));
     if (rates.length === 1 && c.tops.size > 0) st[rates[0]].antiSolos++;
   }
+  // Coups dont le top est un scrabble (7 jetons posés) : le reliquat du tirage suivant est vide.
+  // Tirage suivant rejeté, ou dernier coup : le top utilise-t-il toutes les lettres du tirage ?
+  const ref = [...rs[0].details].sort((a, b) => a.moveNo - b.moveNo);
+  const utiliseTout = h => {
+    const rack = (h.rack || "").split(""); if (rack.length < 7 || !h.top?.word) return false;
+    const mot = h.top.word.split(""), blancs = new Set(h.top.blanks || []);
+    const dispo = {}; mot.forEach((l, i) => { const k = blancs.has(i) ? "?" : l; dispo[k] = (dispo[k] || 0) + 1; });
+    return rack.every(l => dispo[l]-- > 0);
+  };
+  const scrabbles = new Set(ref.filter((h, i) => {
+    const suiv = ref[i + 1];
+    return suiv && !suiv.freshRack && (h.rack || "").length >= 7 ? (suiv.kept || "") === "" : utiliseTout(h);
+  }).map(h => h.moveNo));
   for (const r of rs) for (const h of r.details) {
     const s = st[r.player_id];
     if (h.status === "top") s.tops++; else s.rates++;
     s.mofos += h.invalidCount || 0;
+    if (scrabbles.has(h.moveNo) && h.status !== "top" && (h.placedCount || 0) < 7) s.scrabblesRates++;
   }
   const L = Object.values(st);
   const ligne = (s, val) => `<li class="${s.r.player_id === joueur.id ? "moi" : ""}"><span>${echappe(s.r.name)}</span><b>${val}</b></li>`;
@@ -348,6 +362,7 @@ function statistiques(rs, duree) {
     ${carte("💩 Mots faux", tri("mofos").filter(s => s.mofos).slice(0, 5).map(s => ligne(s, pl(s.mofos, "mot"))))}
     ${carte("😬 Tops ratés", tri("rates").filter(s => s.rates).slice(0, 5).map(s => ligne(s, pl(s.rates, "coup"))))}
     ${carte("🫣 Anti-solos", tri("antiSolos").filter(s => s.antiSolos).slice(0, 5).map(s => ligne(s, pl(s.antiSolos, "coup"))))}
+    ${carte("😤 Scrabbles ratés", tri("scrabblesRates").filter(s => s.scrabblesRates).slice(0, 5).map(s => ligne(s, pl(s.scrabblesRates, "scrabble"))))}
     ${carte("🐢 Le plus lent", [...parTemps].reverse().slice(0, 5).map(s => ligne(s, duree(s.r.total_time_seconds))))}
     </div>
     <p class="nl-note">Solo : top trouvé par un seul joueur. Anti-solo : le seul à avoir raté un top trouvé par les autres. Solo ordinateur : top trouvé par personne.</p>`;
