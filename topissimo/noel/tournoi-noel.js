@@ -140,7 +140,9 @@ async function connecte(session) {
   localStorage.setItem("currentPlayerId", joueur.id);
   localStorage.setItem("currentPseudo", joueur.name);
   const exterieur = params.has("exterieur") && estStof();
-  localStorage.setItem("currentScope", joueur.scope === "club" && !exterieur ? "club" : "noel");
+  // Les membres du club jouent aussi le tournoi de Noël depuis cette page : périmètre « noel » pour eux
+  // (retours vers cette page, pas vers Topissimo). stof garde « club » pour ses essais, sauf ?exterieur.
+  localStorage.setItem("currentScope", estStof() && !exterieur ? "club" : "noel");
   // Essai de stof : ?essai l'active (jusqu'à ?essai=0), pages de jeu comprises.
   if (estStof() && params.has("essai")) { if (params.get("essai") === "0") localStorage.removeItem(CLE_ESSAI); else localStorage.setItem(CLE_ESSAI, "1"); }
   const bandeau = [exterieur && "👁 Aperçu « joueur extérieur »", essai() && "🧪 Essai : cadeau ouvert avant l'heure (noel/?essai=0 pour arrêter)"].filter(Boolean);
