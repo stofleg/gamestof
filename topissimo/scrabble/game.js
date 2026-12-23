@@ -3467,6 +3467,7 @@ function placeTopAndAdvance(playerScore, playedWord = null, playedScore = null, 
 }
 
 function revealTop() {
+  if (state.paused) return;   // en pause (ex. pause différée entre deux coups) : pas de « Voir le top »
   if (!state.started) {
     flashFeedback("error", "Partie non démarrée", "Appuie sur ✓ ou « Démarrer » pour lancer la partie.");
     return;
@@ -8555,7 +8556,8 @@ function updateTournamentNavButtons() {
   const endModalRestart = $("#endModalRestart");
   const endModalNextGame = $("#endModalNextGame");
   if (endModalRestart) endModalRestart.hidden = isTournament;
-  if (endModalNextGame) { endModalNextGame.hidden = !isTournament; endModalNextGame.disabled = !hasNext; }
+  if (endModalNextGame) { endModalNextGame.hidden = !isTournament || tournoiNoel; endModalNextGame.disabled = !hasNext; }
+  if (_btnNextGame && tournoiNoel) _btnNextGame.hidden = true;   // tournoi de Noël : une seule partie
   const endModalResults = $("#endModalResults");
   if (endModalResults) endModalResults.hidden = !isTournament;   // classement : tournoi uniquement
 }
