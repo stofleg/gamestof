@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=532";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=532";
-import * as cubeVue from "./cube-vue.js?v=532";
-import { icosaedre } from "./icosaedre.js?v=532";
-import { Dictionary } from "./dictionary.js?v=532";
-import * as invasion from "./araignees.js?v=532";
-import { REGLES, afficheRegles } from "./regles.js?v=532";
-import * as sonHalloween from "./halloween-son.js?v=532";
-import * as noel from "./noel.js?v=532";
-import * as nohell from "./nohell.js?v=532";
-import * as spotify from "./spotify.js?v=532";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=532";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=532";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=533";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=533";
+import * as cubeVue from "./cube-vue.js?v=533";
+import { icosaedre } from "./icosaedre.js?v=533";
+import { Dictionary } from "./dictionary.js?v=533";
+import * as invasion from "./araignees.js?v=533";
+import { REGLES, afficheRegles } from "./regles.js?v=533";
+import * as sonHalloween from "./halloween-son.js?v=533";
+import * as noel from "./noel.js?v=533";
+import * as nohell from "./nohell.js?v=533";
+import * as spotify from "./spotify.js?v=533";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=533";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=533";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v532";
+const BUILD_VERSION = "garenna-v533";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -3908,23 +3908,18 @@ function posLabelCube(move) {
 // Garde le curseur sur le plateau et sur une case libre après l'avancement
 // d'un coup, pour permettre une navigation 100 % clavier.
 function ensureCursorOnFreeCell() {
-  if (!state.cursor) {
-    state.cursor = { ...caseDepart(), dir: "H" };
-    renderBoard();
-    return;
+  // Pas de curseur (début de partie, reprise) : case de départ, puis première case libre
+  // au-delà — sur une lettre déjà posée, il serait caché par le jeton.
+  if (!state.cursor) state.cursor = { ...caseDepart(), dir: "H" };
+  else if (!isOccupied(state.cursor.row, state.cursor.col)) return;
+  const dir = state.cursor.dir, autre = dir === "H" ? "V" : "H", dep = caseDepart();
+  const essais = [{ ...state.cursor }, { ...dep, dir }, { ...dep, dir: autre }];
+  for (const e of essais) {
+    state.cursor = { ...e };
+    if (isOccupied(e.row, e.col)) advanceCursor();   // saute les cases occupées ; ne bouge pas au bord
+    if (!isOccupied(state.cursor.row, state.cursor.col)) { renderBoard(); return; }
   }
-  if (!isOccupied(state.cursor.row, state.cursor.col)) return;
-  // Tenter d'avancer dans la direction du curseur
-  let guard = 0;
-  while (isOccupied(state.cursor.row, state.cursor.col) && guard++ < LONGUEUR_MAX * 2) {
-    const before = { row: state.cursor.row, col: state.cursor.col };
-    advanceCursor();
-    if (state.cursor.row === before.row && state.cursor.col === before.col) {
-      // bord atteint : on remet le curseur au centre par défaut
-      state.cursor = { ...caseDepart(), dir: state.cursor.dir };
-      break;
-    }
-  }
+  state.cursor = essais[1];
   renderBoard();
 }
 
@@ -7161,7 +7156,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=532`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=533`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
