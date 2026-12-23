@@ -636,6 +636,60 @@ async function proposeAmbianceNoel() {
   saveSettings(); saveSettingsToSupabase().catch(() => {});
   applyColorTheme();
 }
+// ---- No Hell ! : grille noire ou claire -------------------------------------------------
+// Au premier lancement en No Hell !, on propose la grille noire (recommandée si l'ordinateur est
+// en mode sombre). Le choix est gardé dans le navigateur ; le bouton 🌑/☀️ (en bas à droite) le change.
+const CLE_GRILLE = "topissimo:grille-sombre";
+const ordiSombre = () => matchMedia("(prefers-color-scheme: dark)").matches;
+function choixGrille() { try { const v = localStorage.getItem(CLE_GRILLE); return v === "1" ? true : v === "0" ? false : null; } catch { return null; } }
+let boutonGrille = null;
+function majGrilleSombre() {
+  const nh = themeCouleur() === "nohell", sombre = choixGrille() ?? ordiSombre();
+  document.body.classList.toggle("grille-sombre", nh && sombre);
+  if (nh && !boutonGrille) {
+    boutonGrille = document.createElement("button"); boutonGrille.type = "button"; boutonGrille.className = "noel-son nh-son nh-grille";
+    boutonGrille.onclick = e => { e.stopPropagation(); try { localStorage.setItem(CLE_GRILLE, document.body.classList.contains("grille-sombre") ? "0" : "1"); } catch {} majGrilleSombre(); };
+    document.body.appendChild(boutonGrille);
+  }
+  if (boutonGrille) {
+    boutonGrille.hidden = !nh;
+    boutonGrille.textContent = nh && sombre ? "☀️" : "🌑";
+    boutonGrille.title = nh && sombre ? "Passer à la grille claire" : "Passer à la grille noire";
+  }
+}
+/** Boutons ronds de l'ambiance (son, lecteur Spotify, grille) : rangés sur une ligne de la colonne
+ *  de droite, au-dessus du lecteur, au lieu de flotter sur le chevalet (téléphone) ou les personnages. */
+function rangeBoutonsSon() {
+  const col = document.querySelector(".right-col");
+  if (!col) return;
+  let ligne = document.querySelector(".sons-ligne");
+  if (!ligne) { ligne = document.createElement("div"); ligne.className = "sons-ligne"; }
+  const titre = document.querySelector(".title-row");
+  if (matchMedia("(max-width: 700px)").matches && titre) titre.append(ligne);   // téléphone : petits, dans la barre de titre
+  else { const lecteur = col.querySelector(".spotify-lecteur"); if (lecteur) col.insertBefore(ligne, lecteur); else col.append(ligne); }
+  document.querySelectorAll("body > .noel-son").forEach(b => ligne.append(b));
+}
+async function proposeGrilleSombre() {
+  if (themeCouleur() !== "nohell" || choixGrille() !== null) return;
+  const sombre = ordiSombre();
+  const choix = await new Promise(ok => {
+    const fond = document.createElement("div");
+    fond.className = "regles-fond choix-ambiance";
+    const carte = (val, ico, titre, txt) => `<button type="button" class="amb-carte ${val ? "amb-nohell" : "amb-clair"}" data-v="${val ? 1 : 0}"><span class="amb-ico">${ico}</span><b>${titre}</b>
+        <small>${txt}${val === sombre ? "<br><em>Conseillé : ton ordinateur est en mode " + (sombre ? "sombre" : "clair") + ".</em>" : ""}</small></button>`;
+    fond.innerHTML = `<div class="regles-boite" role="dialog" aria-modal="true" aria-labelledby="choixGrilleTitre">
+        <div class="regles-sur">No Hell !</div>
+        <h2 id="choixGrilleTitre">Grille noire ou claire ?</h2>
+        <div class="amb-cartes">${carte(true, "🌑", "Grille noire", "Cases sombres, plus reposant dans le noir.")}${carte(false, "☀️", "Grille claire", "Les couleurs habituelles de la grille.")}</div>
+        <p class="regles-pied">Tu pourras en changer à tout moment avec le bouton 🌑 / ☀️ en bas à droite.</p>
+      </div>`;
+    fond.querySelectorAll(".amb-carte").forEach(b => b.onclick = () => { fond.remove(); ok(b.dataset.v); });
+    document.body.appendChild(fond);
+    fond.querySelector(`.amb-carte[data-v="${sombre ? 1 : 0}"]`).focus();
+  });
+  try { localStorage.setItem(CLE_GRILLE, choix); } catch {}
+  majGrilleSombre();
+}
 /** Pluie d'étoiles dorées qui jaillit autour du plateau quand le papier tombe. */
 function etincellesCadeau() {
   const zone = $("#board"), r = zone.getBoundingClientRect();
@@ -1895,6 +1949,8 @@ function applyColorTheme() {
   sonHalloween.ambiance(theme === "halloween");
   noel.ambiance(theme === "noel");   // décor, neige, guirlande, musiques et cheminée (noel.js)
   nohell.ambiance(theme === "nohell");   // la même, version metal (nohell.js)
+  majGrilleSombre();
+  rangeBoutonsSon();
   if (state.board && $("#board")?.childElementCount) renderBoard();     // cadeau à ouvrir / givre
 }
 
@@ -5167,7 +5223,7 @@ async function initGame() {
   }
   hideFeedback();
   if (bloqueMortMobile()) return;
-  if (currentMode().cube) await proposeAmbianceNoel();
+  if (currentMode().cube) { await proposeAmbianceNoel(); await proposeGrilleSombre(); }
   // Partie de tournoi à formule particulière : la fenêtre des règles s'ouvre dès
   // l'arrivée, AVANT « Démarrer ». On peut revenir au tournoi sans jouer, ou fermer
   // la fenêtre puis cliquer sur « Démarrer » (elle ne se rouvre pas au départ).

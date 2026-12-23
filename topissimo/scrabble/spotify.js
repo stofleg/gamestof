@@ -1,5 +1,5 @@
 // Lecteur Spotify des ambiances Noël et No Hell ! : à la place de la playlist intégrée, un
-// lecteur Spotify (intégration officielle open.spotify.com/embed) flotte en bas à droite.
+// lecteur Spotify (intégration officielle open.spotify.com/embed), en bas de la colonne de droite.
 //  • PLAYLISTS : la playlist (ou l'album) de chaque ambiance, pour tous les joueurs (lien Spotify ou identifiant).
 //    Vide = la playlist intégrée (noel-morceaux.js, nohell-morceaux.js) reste jouée.
 //  • stof (mode admin) peut essayer une autre playlist dans ⚙️ Paramètres : gardée dans son
@@ -83,7 +83,12 @@ export function affiche(amb, on) {
   bascule.onclick = e => { e.stopPropagation(); replie(!panneau.classList.contains("replie")); };
   // Les clics dans le lecteur ne doivent pas déclencher les raccourcis de la grille.
   panneau.addEventListener("pointerdown", e => e.stopPropagation());
-  document.body.append(panneau, bascule);
+  // Dans la colonne de droite de la page de jeu (sous le sac et les messages) : le lecteur prend sa
+  // place dans la page au lieu de flotter par-dessus l'interface et les personnages du décor.
+  // (téléphone : la page tient en un écran ; le lecteur s'ouvre alors en haut, à la demande, avec 🎵)
+  const colonne = matchMedia("(max-width: 700px)").matches ? null : document.querySelector(".right-col");
+  if (colonne) { panneau.classList.add("en-colonne"); colonne.append(panneau); document.body.append(bascule); }
+  else document.body.append(panneau, bascule);
   replie(!ouvertParDefaut());
   dispatchEvent(new CustomEvent("ambiance-effets", { detail: { essai: false } }));   // Spotify branché : effets remontés
   return true;

@@ -2737,6 +2737,8 @@ async function loadTournamentDetail(tournamentId) {
 
   const { modeDisplayName, modeNomOrigine, ecranMobile, MSG_MORT_MOBILE, MORT_CLOS, etatNoel } = await import("./scrabble/engine.js?v=517");
   const noelFerme = noelT ? etatNoel() : "ouvert";   // tournoi de Noël : cadeau fermé avant le 25/12 minuit, clos après le 6/1
+  // Avant minuit, la base ne livre pas encore la partie (verrou serveur) : on montre le cadeau à venir.
+  if (noelT && noelFerme === "avant" && !games.length) games.push({ id: 0, name: "Le cadeau de Noël", mode: "cube", with_joker: false, time_per_move: 240, created_at: "" });
   const mortClos = mort && MORT_CLOS;   // tournoi de la Mort terminé : plus de partie à lancer
   const mortMobile = mort && ecranMobile();   // Tournoi de la Mort sur téléphone/tablette : Jigsaw seulement sur ordinateur
   const btnStyle = "text-decoration:none;padding:5px 10px;border-radius:6px;font-weight:600;font-size:.85rem";

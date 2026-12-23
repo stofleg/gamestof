@@ -18,6 +18,23 @@
 --  Pour tout annuler : delete from tournaments where name = 'Tournoi de Noël';
 --                      (supprime aussi la partie et ses résultats)
 -- ============================================================
+-- ------------------------------------------------------------
+--  Verrou serveur : avant le 25/12 à 00:00 (heure de Paris), la base ne livre la partie du
+--  tournoi de Noël à personne (sauf aux admins, pour les essais) — même en interrogeant
+--  la base directement, impossible de voir les tirages avant l'heure.
+--  Reprend la règle de schema-halloween.sql (« auth read » sur prepared_games) en y ajoutant ce verrou.
+-- ------------------------------------------------------------
+drop policy if exists "auth read" on prepared_games;
+create policy "auth read" on prepared_games
+  for select using (
+    is_admin() or (
+      (is_club() or (auth.uid() is not null and est_tournoi_public(tournament_id)))
+      and not exists (select 1 from tournaments t
+                       where t.id = prepared_games.tournament_id and t.est_public
+                         and t.name ~* 'no[eë]l' and now() < timestamptz '2026-12-24 23:00:00+00')
+    )
+  );
+
 with t as (
   insert into tournaments (name, created_by_player_id, est_public)
   values ('Tournoi de Noël', (select id from players where lower(name) = 'stof' order by id limit 1), true)

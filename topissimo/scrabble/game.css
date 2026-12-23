@@ -2333,8 +2333,15 @@ body.theme-noel main { position: relative; z-index: 2; padding-top: 30px; }
 .spotify-lecteur.replie { transform: translateX(calc(100% + 24px)); opacity: 0; pointer-events: none; }
 .noel-son.spotify-bascule { right: 60px; }
 @media (prefers-reduced-motion: reduce) { .spotify-lecteur { transition: none; } }
+/* page de jeu : le lecteur est rangé en bas de la colonne de droite (dans la page, il ne cache rien) ;
+   replié, il ne prend plus de place mais la musique continue (iframe gardée) */
+.spotify-lecteur.en-colonne { position: relative; right: auto; bottom: auto; z-index: auto; width: 100%; flex-shrink: 0; transition: none; }
+.spotify-lecteur.en-colonne.replie { transform: none; height: 0; box-shadow: none; margin-top: -14px; }
 @media (max-width: 700px) {
-  .spotify-lecteur { bottom: 48px; right: 6px; width: calc(100vw - 12px); }
+  .spotify-lecteur:not(.en-colonne) { bottom: auto; top: 66px; right: 6px; width: calc(100vw - 12px); z-index: 60; }
+  .title-row .sons-ligne { gap: 4px; margin-left: 2px; flex-shrink: 0; }
+  .title-row .sons-ligne .noel-son { width: 26px; height: 26px; font-size: 12px; box-shadow: 0 0 0 1.5px #e8c35a; }
+  .title-row .sons-ligne .noel-son.nh-son { box-shadow: 0 0 0 1.5px #b3121f; }
   .noel-son.spotify-bascule { right: 44px; }
 }
 
@@ -2404,6 +2411,21 @@ body.theme-noel .board td.center.has-tile::before, body.theme-nohell .board td.c
 @media (prefers-reduced-motion: reduce) { body.theme-noel .board td.center::before, body.theme-nohell .board td.center::before { animation: none; } }
 /* Cube : pas de petits triangles autour des cases bonus (ils tombaient mal aux arêtes, entre deux faces). */
 body.theme-duplijeu .board.board-cube td.dl::after, body.theme-duplijeu .board.board-cube td.tl::after, body.theme-duplijeu .board.board-cube td.dw::after, body.theme-duplijeu .board.board-cube td.tw::after, body.theme-duplijeu .board.board-cube td.center::after { content: none; }
+/* No Hell ! en grille noire (environnement sombre, au choix du joueur : body.grille-sombre) */
+body.theme-nohell.grille-sombre { --normal: #161113; --bonus-dl: #2b6676; --bonus-tl: #1f4e78; --bonus-dw: #7d2a35; --bonus-tw: #c0141f; }
+body.theme-nohell.grille-sombre .board { background: #0d0a0b; }
+body.theme-nohell.grille-sombre .board.board-cube { background: transparent; }
+body.theme-nohell.grille-sombre .board td { border-color: #3a2b2f; color: #f1e6dc; }
+body.theme-nohell.grille-sombre .board td.normal { background: var(--normal); }
+body.theme-nohell.grille-sombre .board td.dl { background-color: var(--bonus-dl); }
+body.theme-nohell.grille-sombre .board td.tl { background-color: var(--bonus-tl); }
+body.theme-nohell.grille-sombre .board td.dw, body.theme-nohell.grille-sombre .board td.center { background-color: var(--bonus-dw); }
+body.theme-nohell.grille-sombre .board td.tw { background-color: var(--bonus-tw); }
+body.theme-nohell.grille-sombre .board-cube .cube-face { background: #0d0a0b; }
+/* boutons ronds de l'ambiance rangés dans la colonne de droite (game.js, rangeBoutonsSon) */
+.sons-ligne { display: flex; justify-content: flex-end; gap: 8px; flex-shrink: 0; }
+.sons-ligne:not(:has(.noel-son:not([hidden]))) { display: none; }
+.sons-ligne .noel-son { position: static; }
 /* DupliJeu peint un fond blanc sous la grille : pas sous le cube (il flotte dans la scène). */
 body.theme-duplijeu .board.board-cube { background: transparent; box-shadow: none; }
 /* Tournoi de Noël (Noël ou No Hell ! + DupliJeu) : badge, étoile et flèches du cube au style DupliJeu. */
@@ -2604,6 +2626,8 @@ body.theme-nohell .board .etiquette small { color: #f1e6dc; font-family: Inter, 
 .amb-nohell { background: linear-gradient(160deg, #2a0d12, #0b0507); color: #f1e6dc; box-shadow: 0 0 0 3px #b3121f, 0 0 22px rgba(255,70,0,.35), 0 8px 20px rgba(0,0,0,.3); }
 .amb-nohell b { color: #ff8a00; font-family: Impact, 'Arial Black', sans-serif; letter-spacing: .05em; text-shadow: 0 0 10px rgba(255,90,0,.6); }
 .amb-carte small { opacity: .9; }
+.amb-clair { background: linear-gradient(160deg, #ffffff, #e6edf2); color: #002e44; box-shadow: 0 0 0 3px #b3121f, 0 8px 20px rgba(0,0,0,.25); }
+.amb-clair b { color: #b3121f; font-family: Impact, 'Arial Black', sans-serif; letter-spacing: .05em; }
 @media (max-width: 480px) { .amb-cartes { grid-template-columns: 1fr; } .amb-carte { grid-template-columns: auto 1fr; justify-items: start; text-align: left; column-gap: 12px; } .amb-carte .amb-ico { grid-row: span 2; } }
 body.theme-nohell .feedback.success { background: #1b2a1d; color: #9be3a6; border-left-color: #3fb15a; }
 body.theme-nohell .feedback.error, body.theme-nohell .feedback.miss { background: #2a1214; color: #ffb3a6; }

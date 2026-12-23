@@ -159,7 +159,7 @@ async function chargeTournoi() {
 }
 const finie = () => !!(resultat && resultat.summary && Array.isArray(resultat.summary.mv) && resultat.summary.mv.length > 0 && !resultat.paused);
 
-let dernierEtat = null;
+let dernierEtat = null, rechargement = false;
 function afficheCadeau() {
   const e = etat(), reste = Math.max(0, NOEL_OUVERTURE - Date.now());
   // compte à rebours
@@ -170,6 +170,12 @@ function afficheCadeau() {
     $("nlRebours").setAttribute("aria-label", `Ouverture dans ${j ? j + " jours " : ""}${h} heures ${m} minutes`);
   } else $("nlRebours").innerHTML = "";
   if (e === dernierEtat) return;   // le reste ne change qu'au passage d'un état à l'autre
+  // Minuit : la base livre enfin la partie (verrou serveur jusque-là) → on la charge, puis on réaffiche.
+  if (e === "ouvert" && !partie && tournoi && !rechargement) {
+    rechargement = true;
+    const essaie = n => chargeTournoi().then(() => { if (!partie && n < 20) setTimeout(() => essaie(n + 1), 3000); else { rechargement = false; dernierEtat = null; afficheCadeau(); } });
+    essaie(0);
+  }
   dernierEtat = e;
   $("nlCadeau").className = `nl-cadeau ${e === "ouvert" && !finie() ? "pret" : e === "avant" ? "secoue" : ""}`;
   const dateOuv = new Date(NOEL_OUVERTURE).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
