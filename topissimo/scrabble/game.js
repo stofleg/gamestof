@@ -2926,6 +2926,7 @@ function dupConfirmSelection() {
 }
 
 function validate() {
+  if (state.paused && state.started) return;   // en pause : rien ne se valide (le chrono est arrêté)
   // Tirage manuel en cours : « ✓ » valide le tirage (et lance le chrono).
   if (state._drawPhase) { confirmManualDraw(); return; }
   if (state.live && (state.live.frozen || state.live.awaiting)) {
