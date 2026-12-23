@@ -9,7 +9,7 @@
 // de 30 s. Les effets sonores (grelots, ho ho ho…) restent ceux de l'ambiance.
 export const PLAYLISTS = {
   noel: "",
-  nohell: "7gSbeXEN8vsVGn5tR4Lv9W",   // https://open.spotify.com/playlist/7gSbeXEN8vsVGn5tR4Lv9W
+  nohell: "3iPks7d617sYEnoyUtQfXu",   // https://open.spotify.com/playlist/3iPks7d617sYEnoyUtQfXu (playlist metal)
 };
 const NOMS = { noel: "Noël", nohell: "No Hell !" };
 const cleEssai = amb => `topissimo:spotify:${amb}`;
