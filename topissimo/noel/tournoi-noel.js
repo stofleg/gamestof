@@ -284,18 +284,96 @@ async function creeTournoi() {
   }
 }
 
+// Classement + feuilles de route + statistiques : visibles une fois SA partie terminée
+// (stof voit tout). La base applique la même règle (noel-resultats.sql).
+let resultatsTous = [];
 async function afficheClassement() {
-  if (!tournoi) return;
+  if (!tournoi || !partie) return;
   $("nlCarteClassement").hidden = false;
-  const { data: cl, error } = await sb.rpc("classement_public", { p_tournament: tournoi.id });
-  if (error || !cl?.length) { $("nlClassement").innerHTML = "<p>Personne n'a encore terminé la partie. Sois le premier !</p>"; return; }
-  // Une seule partie : classement aux points marqués (à égalité, le plus rapide devant).
-  const lignes = cl.filter(l => l.parties > 0).sort((a, b) => b.total_points - a.total_points || a.temps_total - b.temps_total);
+  if (!finie() && !estStof()) {
+    $("nlClassement").innerHTML = `<p class="nl-verrou">🔒 Le classement, les feuilles de route des autres joueurs et les statistiques se découvrent <b>une fois ta partie terminée</b>.</p>`;
+    return;
+  }
+  const { data, error } = await sb.rpc("resultats_partie_publique", { p_game: partie.id });
+  const points = r => r.total_score ?? (r.details || []).reduce((a, h) => a + (h.playerScore || 0), 0);
+  resultatsTous = (data || []).filter(r => r.name !== "admin" && Array.isArray(r.details) && r.details.length)
+    .map(r => ({ ...r, points: points(r) }))
+    .sort((a, b) => b.points - a.points || (a.total_time_seconds || 0) - (b.total_time_seconds || 0));
+  if (error || !resultatsTous.length) { $("nlClassement").innerHTML = "<p>Personne n'a encore terminé la partie.</p>"; return; }
   const duree = s => { const m = Math.round((s || 0) / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : `${m} min`; };
   const rang = i => ["🥇", "🥈", "🥉"][i] || `${i + 1}`;
-  $("nlClassement").innerHTML = `<table class="nl-classement"><tr><th>#</th><th>Joueur</th><th class="n">Points</th><th class="n">Négatif</th><th class="n">Temps</th></tr>${
-    lignes.map((l, i) => `<tr class="${l.joueur === joueur.name ? "moi" : ""}"><td>${rang(i)}</td><td>${echappe(l.joueur)}</td><td class="n"><b>${l.total_points}</b></td><td class="n">${l.total_neg ?? 0}</td><td class="n">${duree(l.temps_total)}</td></tr>`).join("")
-  }</table><p class="nl-note">Classement aux points marqués ; à égalité, le plus rapide passe devant. Seules les parties terminées comptent.</p>`;
+  const table = `<table class="nl-classement"><tr><th>#</th><th>Joueur</th><th class="n">Points</th><th class="n">Négatif</th><th class="n">Temps</th><th></th></tr>${
+    resultatsTous.map((r, i) => `<tr class="${r.player_id === joueur.id ? "moi" : ""}"><td>${rang(i)}</td><td>${echappe(r.name)}</td><td class="n"><b>${r.points}</b></td><td class="n">${r.sum_neg ?? 0}</td><td class="n">${duree(r.total_time_seconds)}</td>
+      <td class="n"><button class="nl-feuille" type="button" data-i="${i}" title="Feuille de route de ${echappe(r.name)}">📋</button></td></tr>`).join("")
+  }</table><p class="nl-note">Classement aux points marqués ; à égalité, le plus rapide passe devant. Seules les parties terminées comptent. 📋 : la feuille de route du joueur, coup par coup.</p>`;
+  $("nlClassement").innerHTML = table + statistiques(resultatsTous, duree);
+  $("nlClassement").querySelectorAll(".nl-feuille").forEach(b => b.onclick = () => feuilleDeRoute(resultatsTous[+b.dataset.i]));
+}
+
+function statistiques(rs, duree) {
+  if (rs.length < 2) return `<p class="nl-note">📊 Les statistiques (solos, tops ratés, mots faux…) apparaîtront dès qu'un autre joueur aura terminé la partie.</p>`;
+  const parCoup = {};   // moveNo → { joues:Set, tops:Set }
+  for (const r of rs) for (const h of r.details) {
+    const c = (parCoup[h.moveNo] ||= { joues: new Set(), tops: new Set() });
+    c.joues.add(r.player_id); if (h.status === "top") c.tops.add(r.player_id);
+  }
+  const st = Object.fromEntries(rs.map(r => [r.player_id, { r, solos: 0, antiSolos: 0, tops: 0, rates: 0, mofos: 0 }]));
+  const soloOrdi = [];
+  for (const [mv, c] of Object.entries(parCoup)) {
+    if (c.joues.size < 2) continue;
+    if (c.tops.size === 1) st[[...c.tops][0]].solos++;
+    if (c.tops.size === 0) soloOrdi.push(+mv);
+    const rates = [...c.joues].filter(pid => !c.tops.has(pid));
+    if (rates.length === 1 && c.tops.size > 0) st[rates[0]].antiSolos++;
+  }
+  for (const r of rs) for (const h of r.details) {
+    const s = st[r.player_id];
+    if (h.status === "top") s.tops++; else s.rates++;
+    s.mofos += h.invalidCount || 0;
+  }
+  const L = Object.values(st);
+  const ligne = (s, val) => `<li class="${s.r.player_id === joueur.id ? "moi" : ""}"><span>${echappe(s.r.name)}</span><b>${val}</b></li>`;
+  const carte = (titre, liste, vide = "—") => `<div class="nl-stat"><h4>${titre}</h4><ol>${liste.join("") || `<li class="vide">${vide}</li>`}</ol></div>`;
+  const tri = (cle, asc = false) => [...L].sort((a, b) => asc ? a[cle] - b[cle] : b[cle] - a[cle]);
+  const pl = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+  soloOrdi.sort((a, b) => a - b);
+  const parTemps = [...L].filter(s => s.r.total_time_seconds > 0).sort((a, b) => a.r.total_time_seconds - b.r.total_time_seconds);
+  return `<h3 class="nl-stats-titre">📊 Statistiques</h3><div class="nl-stats">
+    ${carte("🏆 Solos", tri("solos").filter(s => s.solos).slice(0, 5).map(s => ligne(s, s.solos)), "Aucun solo pour l'instant")}
+    ${carte("🎯 Le plus de tops", tri("tops").filter(s => s.tops).slice(0, 5).map(s => ligne(s, s.tops)))}
+    ${carte("⚡ Le plus rapide", parTemps.slice(0, 5).map(s => ligne(s, duree(s.r.total_time_seconds))))}
+    <div class="nl-stat"><h4>🤖 Solos ordinateur</h4>${soloOrdi.length ? `<p><b>${pl(soloOrdi.length, "coup")}</b> que personne n'a topé${soloOrdi.length > 1 ? "s" : ""} : ${soloOrdi.map(m => `n° ${m}`).join(", ")}</p>` : `<p class="vide">✅ Aucun : tous les tops ont été trouvés !</p>`}</div>
+    </div>
+    <h3 class="nl-stats-titre">🧐 Les Taupissimes</h3><div class="nl-stats">
+    ${carte("💩 Mots faux", tri("mofos").filter(s => s.mofos).slice(0, 5).map(s => ligne(s, pl(s.mofos, "mot"))))}
+    ${carte("😬 Tops ratés", tri("rates").filter(s => s.rates).slice(0, 5).map(s => ligne(s, pl(s.rates, "coup"))))}
+    ${carte("🫣 Anti-solos", tri("antiSolos").filter(s => s.antiSolos).slice(0, 5).map(s => ligne(s, pl(s.antiSolos, "coup"))))}
+    ${carte("🐢 Le plus lent", [...parTemps].reverse().slice(0, 5).map(s => ligne(s, duree(s.r.total_time_seconds))))}
+    </div>
+    <p class="nl-note">Solo : top trouvé par un seul joueur. Anti-solo : le seul à avoir raté un top trouvé par les autres. Solo ordinateur : top trouvé par personne.</p>`;
+}
+
+function feuilleDeRoute(r) {
+  let fond = document.getElementById("nlFeuilleFond");
+  if (!fond) { fond = document.createElement("div"); fond.id = "nlFeuilleFond"; fond.className = "nl-modale-fond"; document.body.appendChild(fond); }
+  const lignes = [...r.details].sort((a, b) => a.moveNo - b.moveNo).map(h => {
+    const top = h.status === "top";
+    return `<tr class="${top ? "top" : ""}"><td class="n">${h.moveNo}</td><td class="tirage">${echappe(h.rack || "")}</td>
+      <td>${h.top ? `<b>${echappe(h.top.word)}</b> <small>${echappe(h.top.pos || "")}</small>` : "—"}</td><td class="n">${h.top?.score ?? ""}</td>
+      <td>${top ? `✅<span class="mot-top"> top</span>` : h.played ? `${echappe(h.played)} <small>${echappe(h.playedPos || "")}</small>` : `<span class="rien">—</span>`}${h.invalidCount ? ` <small title="mots faux">💩${h.invalidCount}</small>` : ""}</td>
+      <td class="n">${h.playerScore ?? 0}</td><td class="n neg">${h.neg ?? 0}</td></tr>`;
+  }).join("");
+  fond.innerHTML = `<div class="nl-modale" role="dialog" aria-modal="true" aria-label="Feuille de route de ${echappe(r.name)}">
+    <button class="nl-fermer" type="button" aria-label="Fermer">×</button>
+    <h3>📋 Feuille de route de ${echappe(r.name)}</h3>
+    <p class="nl-note" style="margin-top:0">${r.points} points · négatif ${r.sum_neg ?? 0}</p>
+    <div class="nl-feuille-defile"><table class="nl-classement nl-feuille-table"><tr><th class="n">#</th><th>Tirage</th><th>Top</th><th class="n">Pts</th><th>Joué</th><th class="n">Pts</th><th class="n">Nég.</th></tr>${lignes}</table></div></div>`;
+  fond.hidden = false;
+  const ferme = () => { fond.hidden = true; document.removeEventListener("keydown", esc); };
+  const esc = e => { if (e.key === "Escape") ferme(); };
+  fond.onclick = e => { if (e.target === fond) ferme(); };
+  fond.querySelector(".nl-fermer").onclick = ferme;
+  document.addEventListener("keydown", esc);
 }
 
 // --- démarrage -------------------------------------------------------------------------
