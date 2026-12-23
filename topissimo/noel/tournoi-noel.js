@@ -161,10 +161,13 @@ $("nlSortir").onclick = async () => {
 
 // --- tournoi ---------------------------------------------------------------------------
 async function chargeTournoi() {
-  const { data: tournois, error: errT } = await sb.from("tournaments").select("id,name,archived_at")
-    .eq("est_public", true).is("archived_at", null).order("id", { ascending: false }).limit(10);
+  // stof voit aussi le tournoi encore privé (créé ici, visible de lui seul tant qu'il n'est pas public)
+  let req = sb.from("tournaments").select("id,name,archived_at,est_public").is("archived_at", null).order("id", { ascending: false }).limit(15);
+  if (!estStof()) req = req.eq("est_public", true);
+  const { data: tournois, error: errT } = await req;
   tournoi = (tournois || []).find(estTournoiNoel) || null;
-  diagnostic = errT ? `erreur : ${errT.message}` : `tournois publics vus : ${(tournois || []).map(t => `« ${t.name} »`).join(", ") || "aucun"}`;
+  diagnostic = errT ? `erreur : ${errT.message}` : `tournois vus : ${(tournois || []).map(t => `« ${t.name} »`).join(", ") || "aucun"}`;
+  afficheAdmin();
   if (!tournoi) return;
   $("nlTitre").textContent = tournoi.name;
   const { data: parties } = await sb.from("prepared_games").select("id,name,mode").eq("tournament_id", tournoi.id);
@@ -206,7 +209,7 @@ function afficheCadeau() {
     action = `<button class="nl-btn nl-ouvrir" type="button" disabled title="Le cadeau s'ouvre le 25 décembre à minuit">🎁 Ouvrir le cadeau</button>`;
   } else if (e === "ouvert") {
     if (!lien && essai()) {   // stof en essai : dire ce qui manque
-      quand = !tournoi ? `🧪 Essai : aucun tournoi de Noël dans la base. Exécute <b>noel-creation.sql</b> dans Supabase (SQL Editor), puis recharge la page.<br><small>${echappe(diagnostic)}</small>`
+      quand = !tournoi ? `🧪 Essai : pas encore de tournoi de Noël. Crée-le avec le bouton ci-dessous.<br><small>${echappe(diagnostic)}</small>`
         : "🧪 Essai : le tournoi existe, mais la base ne livre pas sa partie à ce compte (verrou d'avant minuit ou partie absente).";
       action = `<button class="nl-btn nl-ouvrir" type="button" disabled>🎁 Ouvrir le cadeau</button>`;
     } else if (!lien) {
@@ -230,6 +233,53 @@ function afficheCadeau() {
   $("nlQuand").innerHTML = quand;
   $("nlAction").innerHTML = action;
   if (e !== "avant") afficheClassement();
+}
+
+// --- panneau stof : créer le tournoi (privé), puis le rendre public ------------------------
+function afficheAdmin() {
+  let z = $("nlAdmin");
+  if (!estStof()) { if (z) z.remove(); return; }
+  if (!z) { z = document.createElement("div"); z.id = "nlAdmin"; z.className = "nl-admin"; $("nlAction").after(z); }
+  if (!tournoi) {
+    z.innerHTML = `<b>🔧 stof</b> Aucun tournoi de Noël.
+      <button class="nl-btn" type="button" id="nlCreer">🎄 Créer le tournoi de Noël</button>
+      <small>Une partie neuve est tirée (grille cube, sans joker, 240 s par coup). Le tournoi reste visible de toi seul jusqu'à ce que tu le rendes public.</small>
+      <span id="nlCreerEtat"></span>`;
+    $("nlCreer").onclick = creeTournoi;
+  } else {
+    z.innerHTML = `<b>🔧 stof</b> « ${echappe(tournoi.name)} » (n° ${tournoi.id}) : ${tournoi.est_public ? "<b>public</b> (visible des joueurs de cette page)" : "<b>privé</b> (visible de toi seul)"}.
+      <button class="nl-btn fantome" type="button" id="nlPublic">${tournoi.est_public ? "🙈 Le rendre privé" : "📣 Le rendre public"}</button>`;
+    $("nlPublic").onclick = async () => {
+      const vers = !tournoi.est_public;
+      if (vers && !confirm("Rendre le tournoi de Noël public ? Les joueurs de cette page le verront (la partie reste verrouillée jusqu'au 25/12 à minuit).")) return;
+      const { error } = await sb.from("tournaments").update({ est_public: vers }).eq("id", tournoi.id);
+      if (error) return alert(error.message);
+      await chargeTournoi(); dernierEtat = null; afficheCadeau();
+    };
+  }
+}
+async function creeTournoi() {
+  const etatZ = $("nlCreerEtat"), bouton = $("nlCreer");
+  bouton.disabled = true;
+  try {
+    etatZ.textContent = "⏳ Chargement du dictionnaire…";
+    const [{ Dictionary }, { generateGame }] = await Promise.all([import("../scrabble/dictionary.js?v=518"), import("../scrabble/generator.js?v=518")]);
+    const dict = await new Dictionary().load("../scrabble/ods9.txt");
+    etatZ.textContent = "⏳ Tirage de la partie… 0 %";
+    await new Promise(r => setTimeout(r, 30));
+    const jeu = generateGame(dict, { mode: "cube", withJoker: false }, p => { etatZ.textContent = `⏳ Tirage de la partie… ${Math.round(p * 100)} %`; });
+    if (!jeu?.moves?.length) throw new Error("tirage vide");
+    etatZ.textContent = "⏳ Enregistrement…";
+    const { data: t, error: e1 } = await sb.from("tournaments").insert({ name: "Tournoi de Noël", est_public: false, created_by_player_id: joueur.id }).select("id").single();
+    if (e1) throw e1;
+    const { error: e2 } = await sb.from("prepared_games").insert({ name: "Le cadeau de Noël", mode: "cube", with_joker: false, time_per_move: 240,
+      moves: jeu.moves, total_top_score: jeu.totalTopScore, created_by_player_id: joueur.id, tournament_id: t.id });
+    if (e2) { await sb.from("tournaments").delete().eq("id", t.id); throw e2; }
+    etatZ.textContent = `✅ Créé : ${jeu.moves.length} coups, ${jeu.totalTopScore} points au top.`;
+    await chargeTournoi(); dernierEtat = null; afficheCadeau();
+  } catch (e) {
+    console.error(e); etatZ.textContent = `❌ ${e.message || e}`; bouton.disabled = false;
+  }
 }
 
 async function afficheClassement() {

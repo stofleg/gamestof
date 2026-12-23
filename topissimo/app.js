@@ -2457,7 +2457,7 @@ async function loadTournaments() {
   // Actifs d'abord, verrouillés ensuite.
   const { NOEL_VISIBLE_CLUB } = await import("./scrabble/engine.js?v=518");
   const tournaments = (tournamentsRaw || []).slice()
-    .filter(t => NOEL_VISIBLE_CLUB || superAdmin() || !(t.est_public && /noel/i.test(String(t.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""))))   // Noël : stof seul pour l'instant
+    .filter(t => NOEL_VISIBLE_CLUB || isStof() || !(/noel/i.test(String(t.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""))))   // Noël : stof seul pour l'instant
     .sort((a, b) => (a.archived_at ? 1 : 0) - (b.archived_at ? 1 : 0));
   if (error) {
     $("#tournamentsBody").innerHTML = `<tr><td colspan="4" class="muted">Erreur : ${error.message}<br>As-tu exécuté <code>schema-tournaments-archive.sql</code> ?</td></tr>`;
@@ -2709,8 +2709,8 @@ async function loadTournamentDetail(tournamentId) {
   const { data: t } = await sb.from("tournaments").select("*").eq("id", tournamentId).maybeSingle();
   if (!t) { backToTournaments(); return; }
   // Tournoi public : celui de la Mort (Halloween)… sauf le tournoi de Noël, public lui aussi.
-  const noelT = !!t.est_public && /noel/i.test(String(t.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""));   // « Noël », ë composé ou non
-  if (noelT && !superAdmin() && !(await import("./scrabble/engine.js?v=518")).NOEL_VISIBLE_CLUB) { backToTournaments(); return; }
+  const noelT = /noel/i.test(String(t.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""));   // « Noël », ë composé ou non
+  if (noelT && !isStof() && !(await import("./scrabble/engine.js?v=518")).NOEL_VISIBLE_CLUB) { backToTournaments(); return; }
   const mort = !!t.est_public && !noelT;
   $("#tournamentDetailTitle").textContent = `${mort ? "💀" : noelT ? "🎄" : "🏟"} ${t.name}${mort && (await import("./scrabble/engine.js?v=518")).MORT_CLOS ? " — terminé 🏁" : ""}`;
   // Tournoi de la Mort (public) : ambiance Halloween sur la page du tournoi.
@@ -2901,7 +2901,24 @@ async function loadTournamentDetail(tournamentId) {
       utilise le bouton <strong>⏸ Pause</strong> : elle commence à la fin du coup en cours, et tu peux
       alors quitter la page et reprendre plus tard.
     </div>` : "");
-  $("#pgBody").innerHTML = avertMort + progHTML + groupsHTML;
+  // Tournoi de Noël, côté joueurs du club : ni formule ni liste de parties, un seul bouton.
+  const noelHTML = noelT && !admin ? (() => {
+    const g = games.find(x => x.id) || null;
+    const played = g && playedIds.has(g.id), suspended = g && !played && (suspendedSrv.has(g.id) || suspendedPrepared(g.id));
+    const gros = "display:inline-block;padding:14px 30px;border-radius:12px;font-weight:800;font-size:1.15rem;border:none;text-decoration:none";
+    const go = g ? `ensureFreshAndNavigate('scrabble/game.html?prepared=${g.id}&tid=${currentTournamentId}')` : "";
+    const bouton = genOnly ? ""
+      : noelFerme === "avant" ? `<span style="${gros};background:var(--soft);color:var(--ink-soft)">🎁 Le 25 décembre à minuit</span>`
+      : played ? `<a style="${gros};background:var(--soft);color:var(--petrol)" href="scrabble/game.html?review=${g.id}&tid=${currentTournamentId}">👁 Revoir ma partie</a>`
+      : noelFerme === "termine" ? `<span style="${gros};background:var(--soft);color:var(--ink-soft)">🏁 Tournoi terminé</span>`
+      : !g ? `<span style="${gros};background:var(--soft);color:var(--ink-soft)">⏳ Le père Noël emballe la partie…</span>`
+      : suspended ? `<button style="${gros};background:#ffcf33;color:var(--petrol-dark);cursor:pointer" onclick="${go}">⏯ Reprendre le tournoi</button>`
+      : `<button style="${gros};background:#c8202a;color:#fff;cursor:pointer" onclick="${go}">🎄 Lancer le tournoi</button>`;
+    const podium = g && (played || noelFerme === "termine") ? `<div style="margin-top:12px"><button class="btn ghost small" onclick="showGamePodium(${g.id}, 'Tournoi de Noël')">🥇 Classement</button></div>` : "";
+    return `<div style="text-align:center;padding:26px 10px 30px">${bouton}
+      <p class="muted" style="margin:14px 0 0">${noelFerme === "avant" ? "Le cadeau s'ouvre le 25 décembre à minuit." : "Attention, la partie est longue : tu peux faire une pause entre deux coups et la reprendre plus tard, jusqu'au 6 janvier à minuit."}</p>${podium}</div>`;
+  })() : "";
+  $("#pgBody").innerHTML = avertMort + progHTML + (noelHTML || groupsHTML);
 
   loadTournamentStats(tournamentId, games || []);
   loadTournamentLeaderboard(tournamentId, games || [], t.name, nomFormule, { scoreMort: mort });
