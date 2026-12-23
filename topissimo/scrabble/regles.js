@@ -161,7 +161,10 @@ export const REGLES = {
   cube_noel: {
     sansEntete: true,
     get illustration() { return REGLES.cube.illustration; },
-    get points() { const p = REGLES.cube.points; return [p[0], p[1], p[3]]; },
+    get points() {
+      const p = REGLES.cube.points;
+      return [p[0], p[1], p[3], "La partie est longue : tu peux demander une <b>⏸ Pause</b> à tout moment. Elle commence à la fin du coup en cours, et tu peux alors quitter la page et reprendre plus tard, jusqu'au 6 janvier à minuit."];
+    },
   },
   puzzle: {
     titre: "Grille puzzle 🧩",

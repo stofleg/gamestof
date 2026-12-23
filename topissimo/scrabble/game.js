@@ -5242,8 +5242,10 @@ async function initGame() {
     reglesVues.add(cleMode);
     const tid = tournoiMortId || TOURNAMENT_ID;
     const retour = PUBLIC_EVENT ? PAGE_PUBLIQUE : `../index.html${tid ? `#tid=${tid}` : ""}`;
-    afficheRegles(cleRegles(cleMode), titresMort ? nomFormule(cleMode, false) : null, titresMort ? modeNomOrigine(cleMode) : null, retour, "J'ai compris");
-  }
+    // Tournoi de Noël : pas de retour ; « ▶ Démarrer » ferme les règles et lance la partie.
+    if (tournoiNoel) afficheRegles(cleRegles(cleMode), null, null, null, "▶ Démarrer").then(() => { if (!state.started) $("#btnStart")?.click(); });
+    else afficheRegles(cleRegles(cleMode), titresMort ? nomFormule(cleMode, false) : null, titresMort ? modeNomOrigine(cleMode) : null, retour, "J'ai compris");
+  } else if (tournoiNoel && PREPARED_ID && !state.started) document.body.classList.add("noel-demarrer");   // règles non affichées : bouton Démarrer visible
 }
 
 // Mode "puzzle" : on charge une partie pré-tirée et on plante le plateau au coup
