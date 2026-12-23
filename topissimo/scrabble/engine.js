@@ -302,7 +302,9 @@ export const NOEL_FERMETURE = Date.UTC(2027, 0, 6, 23, 0, 0);     // 6/1/2027 24
 // Dans Topissimo, le tournoi de Noël n'est visible que de stof (mode admin) tant que ceci vaut false ;
 // la page publique noel/ n'est pas concernée. Passer à true pour l'ouvrir aux membres du club.
 export const NOEL_VISIBLE_CLUB = false;
-export const estTournoiNoel = t => !!t && /no[eë]l/i.test(t.name || "");
+// Nom comparé sans accents : « Noël » peut être enregistré avec un ë composé (e + tréma).
+export const sansAccents = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+export const estTournoiNoel = t => !!t && /noel/i.test(sansAccents(t.name));
 /** État du tournoi de Noël à l'instant `maintenant` : "avant", "ouvert" ou "termine". */
 export function etatNoel(maintenant = Date.now()) {
   return maintenant < NOEL_OUVERTURE ? "avant" : maintenant < NOEL_FERMETURE ? "ouvert" : "termine";

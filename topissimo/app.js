@@ -241,7 +241,7 @@ let myGamesSort = {
 async function loadMyGames() {
   if (!state.currentPlayerId) return;
   const pid = +state.currentPlayerId;
-  const { modeDisplayName } = await import("./scrabble/engine.js?v=517");
+  const { modeDisplayName } = await import("./scrabble/engine.js?v=518");
 
   // Tournoi : prepared_game_results jointes avec prepared_games. Colonnes explicites
   // (pas de details/diagnostics → egress) ; `summary` sert juste à savoir si des
@@ -1665,7 +1665,7 @@ async function loadMyStats() {
   const pid = +state.currentPlayerId;
 
   body.innerHTML = `<p class="muted">⏳ Calcul…</p>`;
-  const { modeDisplayName } = await import("./scrabble/engine.js?v=517");
+  const { modeDisplayName } = await import("./scrabble/engine.js?v=518");
 
   // Tournois « démo » à EXCLURE des stats (résultats importés FFSC, hors Topissimo).
   const _tlist = await cachedQuery("tournaments", () => sb.from("tournaments").select("id,name").then(r => r.data || []));
@@ -2291,7 +2291,7 @@ async function loadSolosAndStreaks() {
   const slowest = Object.values(worstByPid).sort((a, b) => b.time - a.time);
 
   // ===== Agrégats par joueur : parties au top, % coups au top, négatif moyen/cat =====
-  const { modeDisplayName } = await import("./scrabble/engine.js?v=517");
+  const { modeDisplayName } = await import("./scrabble/engine.js?v=518");
   const catOf = (mode, joker, tpm) => {
     const m = mode || "duplicate";
     if (m === "blitz") return { key: "blitz", label: "Blitz" };
@@ -2455,9 +2455,9 @@ async function loadTournaments() {
   if (!superAdmin()) q = q.is("archived_at", null);
   const { data: tournamentsRaw, error } = await q.order("created_at", { ascending: false });
   // Actifs d'abord, verrouillés ensuite.
-  const { NOEL_VISIBLE_CLUB } = await import("./scrabble/engine.js?v=517");
+  const { NOEL_VISIBLE_CLUB } = await import("./scrabble/engine.js?v=518");
   const tournaments = (tournamentsRaw || []).slice()
-    .filter(t => NOEL_VISIBLE_CLUB || superAdmin() || !(t.est_public && /no[eë]l/i.test(t.name || "")))   // Noël : stof seul pour l'instant
+    .filter(t => NOEL_VISIBLE_CLUB || superAdmin() || !(t.est_public && /noel/i.test(String(t.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""))))   // Noël : stof seul pour l'instant
     .sort((a, b) => (a.archived_at ? 1 : 0) - (b.archived_at ? 1 : 0));
   if (error) {
     $("#tournamentsBody").innerHTML = `<tr><td colspan="4" class="muted">Erreur : ${error.message}<br>As-tu exécuté <code>schema-tournaments-archive.sql</code> ?</td></tr>`;
@@ -2709,10 +2709,10 @@ async function loadTournamentDetail(tournamentId) {
   const { data: t } = await sb.from("tournaments").select("*").eq("id", tournamentId).maybeSingle();
   if (!t) { backToTournaments(); return; }
   // Tournoi public : celui de la Mort (Halloween)… sauf le tournoi de Noël, public lui aussi.
-  const noelT = !!t.est_public && /no[eë]l/i.test(t.name || "");
-  if (noelT && !superAdmin() && !(await import("./scrabble/engine.js?v=517")).NOEL_VISIBLE_CLUB) { backToTournaments(); return; }
+  const noelT = !!t.est_public && /noel/i.test(String(t.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, ""));   // « Noël », ë composé ou non
+  if (noelT && !superAdmin() && !(await import("./scrabble/engine.js?v=518")).NOEL_VISIBLE_CLUB) { backToTournaments(); return; }
   const mort = !!t.est_public && !noelT;
-  $("#tournamentDetailTitle").textContent = `${mort ? "💀" : noelT ? "🎄" : "🏟"} ${t.name}${mort && (await import("./scrabble/engine.js?v=517")).MORT_CLOS ? " — terminé 🏁" : ""}`;
+  $("#tournamentDetailTitle").textContent = `${mort ? "💀" : noelT ? "🎄" : "🏟"} ${t.name}${mort && (await import("./scrabble/engine.js?v=518")).MORT_CLOS ? " — terminé 🏁" : ""}`;
   // Tournoi de la Mort (public) : ambiance Halloween sur la page du tournoi.
   document.body.classList.toggle("tournoi-mort", mort);
   // Mémorisé : les pages de jeu posent alors le thème Halloween dès leur premier affichage.
@@ -2738,7 +2738,7 @@ async function loadTournamentDetail(tournamentId) {
   // S'assurer qu'au moins une ligne de formule est présente dans le générateur.
   if (canGenerate() && $("#pgRecipe") && !$("#pgRecipe").children.length) pgAddRecipeLine();
 
-  const { modeDisplayName, modeNomOrigine, ecranMobile, MSG_MORT_MOBILE, MORT_CLOS, etatNoel } = await import("./scrabble/engine.js?v=517");
+  const { modeDisplayName, modeNomOrigine, ecranMobile, MSG_MORT_MOBILE, MORT_CLOS, etatNoel } = await import("./scrabble/engine.js?v=518");
   const noelFerme = noelT ? etatNoel() : "ouvert";   // tournoi de Noël : cadeau fermé avant le 25/12 minuit, clos après le 6/1
   // Avant minuit, la base ne livre pas encore la partie (verrou serveur) : on montre le cadeau à venir.
   if (noelT && noelFerme === "avant" && !games.length) games.push({ id: 0, name: "Le cadeau de Noël", mode: "cube", with_joker: false, time_per_move: 240, created_at: "" });
@@ -2952,7 +2952,7 @@ function renderMarathonRows(body, rows) {
 // Classement TopSping d'une partie (tournoi) : tour atteint, puis tops ratés, puis négatif.
 // Les joueurs encore en lice apparaissent aussi (« en cours », avec leur tour actuel).
 async function renderTopSpingRows(body, gameId, stale = () => false) {
-  const { TOURS, comparerClassement, nomNiveau } = await import("./scrabble/topsping-regles.js?v=517");
+  const { TOURS, comparerClassement, nomNiveau } = await import("./scrabble/topsping-regles.js?v=518");
   const { data } = await sb.from("prepared_game_results")
     .select("player_id, summary, paused, played_on_mobile, players(name)").eq("prepared_game_id", gameId);
   const me = +state.currentPlayerId || 0;
@@ -3024,7 +3024,7 @@ window.showGamePodium = async function(gameId, gameName) {
   const fmtT = (s) => !s ? "—" : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   // Points gagnés sur la partie : points marqués ; Jigsaw (0 point enregistré) : points du
   // barème du tournoi de la Mort, calculés sur le Jigsaw terminé le plus rapide.
-  const { pointsJigsaw } = await import("./scrabble/engine.js?v=517");
+  const { pointsJigsaw } = await import("./scrabble/engine.js?v=518");
   const jigsaw = rows.some(r => r.summary?.puzzle || r.details?.[0]?.puzzle);
   const tJig = rows.filter(r => !abandon(r)).map(r => r.total_time_seconds || 0);
   const tMinJig = tJig.length ? Math.min(...tJig) : null;
@@ -3272,7 +3272,7 @@ async function loadTournamentLeaderboard(tournamentId, games, tournamentName, mo
   if (opts.scoreMort && genEligible.length) {
     const tMin = Math.min(...genEligible.map(p => p.total.time));
     // Jigsaw : 250 (résolution) + 250 − 3 points par minute de retard sur le plus rapide ; abandon : 125 à 200 selon le temps de recherche (dès 15 min).
-    const { pointsJigsaw } = await import("./scrabble/engine.js?v=517");
+    const { pointsJigsaw } = await import("./scrabble/engine.js?v=518");
     const jig = games.find(g => g.mode === "puzzle");
     const abandonJig = r => (r?.details || []).some(h => h.status === "giveup");
     const tJig = jig ? players.map(p => p.perGame[jig.id]).filter(r => r && !abandonJig(r)).map(r => r.time) : [];
@@ -3701,7 +3701,7 @@ async function loadTournamentStats(tournamentId, games) {
   // On détermine « le top est un scrabble » en REjouant le plateau coup par coup
   // (nombre de NOUVELLES tuiles posées par le top == clé de prime du mode), ce qui
   // est fiable même sur d'anciennes parties (le hadBonus stocké est non fiable).
-  const { emptyBoard, applyMove, GAME_MODES } = await import("./scrabble/engine.js?v=517");
+  const { emptyBoard, applyMove, GAME_MODES } = await import("./scrabble/engine.js?v=518");
   const gameById = {};
   for (const g of games) gameById[g.id] = g;
   const bonusesOf = (gid) => (GAME_MODES[gameById[gid]?.mode] || GAME_MODES.duplicate).bonuses || { 7: 50 };
@@ -3899,9 +3899,9 @@ $("#pgCreate").onclick = async () => {
     let mods;
     try {
       mods = await Promise.all([
-        import("./scrabble/dictionary.js?v=517"),
-        import("./scrabble/generator.js?v=517"),
-        import("./scrabble/engine.js?v=517"),
+        import("./scrabble/dictionary.js?v=518"),
+        import("./scrabble/generator.js?v=518"),
+        import("./scrabble/engine.js?v=518"),
       ]);
     } catch (e) {
       $("#pgStatus").innerHTML = `<span style="color:#a02525">Échec de chargement des modules : ${escapeHtml(e.message)}</span>`;
@@ -3968,7 +3968,7 @@ window.recomputeAllNeg = async function(force = false) {
 
   let recomputeResult;
   try {
-    ({ recomputeResult } = await import("./scrabble/recompute.js?v=517"));
+    ({ recomputeResult } = await import("./scrabble/recompute.js?v=518"));
   } catch (e) {
     statusEl.textContent = "❌ Impossible de charger recompute.js : " + e.message;
     return;
@@ -4222,7 +4222,7 @@ window.recomputeAllJokerNeg = async function() {
 
   let recomputeResult;
   try {
-    ({ recomputeResult } = await import("./scrabble/recompute.js?v=517"));
+    ({ recomputeResult } = await import("./scrabble/recompute.js?v=518"));
   } catch (e) {
     statusEl.textContent = "❌ Impossible de charger recompute.js : " + e.message;
     return;

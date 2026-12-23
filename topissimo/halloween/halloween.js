@@ -2,7 +2,7 @@
 //  directement les parties du tournoi et le classement. Les comptes créés ici
 //  sont des comptes « halloween » : la base ne leur ouvre que les tournois
 //  publics (cf. schema-halloween.sql), et Topissimo les renvoie ici.
-import { modeDisplayName, modeNomOrigine, ecranMobile, MSG_MORT_MOBILE, pointsJigsaw, MORT_CLOS, estTournoiNoel } from "../scrabble/engine.js?v=517";
+import { modeDisplayName, modeNomOrigine, ecranMobile, MSG_MORT_MOBILE, pointsJigsaw, MORT_CLOS, estTournoiNoel } from "../scrabble/engine.js?v=518";
 
 const $ = id => document.getElementById(id);
 const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);

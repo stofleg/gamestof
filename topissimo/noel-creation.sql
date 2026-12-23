@@ -31,7 +31,7 @@ create policy "auth read" on prepared_games
       (is_club() or (auth.uid() is not null and est_tournoi_public(tournament_id)))
       and not exists (select 1 from tournaments t
                        where t.id = prepared_games.tournament_id and t.est_public
-                         and t.name ~* 'no[eë]l' and now() < timestamptz '2026-12-24 23:00:00+00')
+                         and t.name ~* 'no(e|ë)\u0308?l' and now() < timestamptz '2026-12-24 23:00:00+00')
     )
   );
 

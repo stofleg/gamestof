@@ -8,16 +8,17 @@
 //  Essais de stof : noel/?essai ouvre le cadeau avant l'heure (pages de jeu comprises),
 //  noel/?exterieur montre la page comme à un inscrit public.
 // ============================================================
-import { NOEL_OUVERTURE, NOEL_FERMETURE, etatNoel, estTournoiNoel } from "../scrabble/engine.js?v=517";
-import * as noel from "../scrabble/noel.js?v=517";
-import * as nohell from "../scrabble/nohell.js?v=517";
-import { PLAYLISTS, idPlaylist } from "../scrabble/spotify.js?v=517";
+import { NOEL_OUVERTURE, NOEL_FERMETURE, etatNoel, estTournoiNoel } from "../scrabble/engine.js?v=518";
+import * as noel from "../scrabble/noel.js?v=518";
+import * as nohell from "../scrabble/nohell.js?v=518";
+import { PLAYLISTS, idPlaylist } from "../scrabble/spotify.js?v=518";
 
 const $ = id => document.getElementById(id);
 const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 const CLE_AMBIANCE = "topissimo:ambiance-noel";   // la même que la page de jeu
 const CLE_ESSAI = "topissimo:noel-essai";
 const params = new URLSearchParams(location.search);
+let diagnostic = "";
 let mode = "signup", joueur = null, tournoi = null, partie = null, resultat = null, minuteur = null;
 
 const message = (txt, type = "") => { $("nlMsg").textContent = txt; $("nlMsg").className = `nl-msg ${type}`; };
@@ -148,9 +149,10 @@ $("nlSortir").onclick = async () => {
 
 // --- tournoi ---------------------------------------------------------------------------
 async function chargeTournoi() {
-  const { data: tournois } = await sb.from("tournaments").select("id,name,archived_at")
+  const { data: tournois, error: errT } = await sb.from("tournaments").select("id,name,archived_at")
     .eq("est_public", true).is("archived_at", null).order("id", { ascending: false }).limit(10);
   tournoi = (tournois || []).find(estTournoiNoel) || null;
+  diagnostic = errT ? `erreur : ${errT.message}` : `tournois publics vus : ${(tournois || []).map(t => `« ${t.name} »`).join(", ") || "aucun"}`;
   if (!tournoi) return;
   $("nlTitre").textContent = tournoi.name;
   const { data: parties } = await sb.from("prepared_games").select("id,name,mode").eq("tournament_id", tournoi.id);
@@ -192,7 +194,7 @@ function afficheCadeau() {
     action = `<button class="nl-btn nl-ouvrir" type="button" disabled title="Le cadeau s'ouvre le 25 décembre à minuit">🎁 Ouvrir le cadeau</button>`;
   } else if (e === "ouvert") {
     if (!lien && essai()) {   // stof en essai : dire ce qui manque
-      quand = !tournoi ? "🧪 Essai : aucun tournoi de Noël dans la base. Exécute <b>noel-creation.sql</b> dans Supabase (SQL Editor), puis recharge la page."
+      quand = !tournoi ? `🧪 Essai : aucun tournoi de Noël dans la base. Exécute <b>noel-creation.sql</b> dans Supabase (SQL Editor), puis recharge la page.<br><small>${echappe(diagnostic)}</small>`
         : "🧪 Essai : le tournoi existe, mais la base ne livre pas sa partie à ce compte (verrou d'avant minuit ou partie absente).";
       action = `<button class="nl-btn nl-ouvrir" type="button" disabled>🎁 Ouvrir le cadeau</button>`;
     } else if (!lien) {
