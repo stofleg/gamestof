@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=519";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=519";
-import * as cubeVue from "./cube-vue.js?v=519";
-import { icosaedre } from "./icosaedre.js?v=519";
-import { Dictionary } from "./dictionary.js?v=519";
-import * as invasion from "./araignees.js?v=519";
-import { REGLES, afficheRegles } from "./regles.js?v=519";
-import * as sonHalloween from "./halloween-son.js?v=519";
-import * as noel from "./noel.js?v=519";
-import * as nohell from "./nohell.js?v=519";
-import * as spotify from "./spotify.js?v=519";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=519";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=519";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=520";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=520";
+import * as cubeVue from "./cube-vue.js?v=520";
+import { icosaedre } from "./icosaedre.js?v=520";
+import { Dictionary } from "./dictionary.js?v=520";
+import * as invasion from "./araignees.js?v=520";
+import { REGLES, afficheRegles } from "./regles.js?v=520";
+import * as sonHalloween from "./halloween-son.js?v=520";
+import * as noel from "./noel.js?v=520";
+import * as nohell from "./nohell.js?v=520";
+import * as spotify from "./spotify.js?v=520";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=520";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=520";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v519";
+const BUILD_VERSION = "garenna-v520";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -625,7 +625,7 @@ async function proposeAmbianceNoel() {
           <button type="button" class="amb-carte amb-nohell" data-amb="nohell"><span class="amb-ico">🤘</span><b>No Hell !</b>
             <small>Noël version metal : guitares saturées, braises, et le père Noël en blouson clouté.</small></button>
         </div>
-        <p class="regles-pied">${PUBLIC_NOEL ? "Tu pourras en changer sur la page du tournoi." : "Tu pourras en changer dans ⚙️ (Couleurs)."}</p>
+        <p class="regles-pied">${PUBLIC_NOEL ? "Tu pourras en changer à tout moment avec le bouton 🤘 / 🎄." : "Tu pourras en changer dans ⚙️ (Couleurs)."}</p>
       </div>`;
     fond.querySelectorAll(".amb-carte").forEach(b => b.onclick = () => { fond.remove(); ok(b.dataset.amb); });
     document.body.appendChild(fond);
@@ -656,6 +656,26 @@ function majGrilleSombre() {
     boutonGrille.textContent = nh && sombre ? "☀️" : "🌑";
     boutonGrille.title = nh && sombre ? "Passer à la grille claire" : "Passer à la grille noire";
   }
+}
+/** Tournoi de Noël : bouton 🤘 / 🎄 pour passer d'une ambiance à l'autre, même en cours de partie. */
+let boutonAmbiance = null;
+function majBoutonAmbiance() {
+  if (tournoiNoel && !boutonAmbiance) {
+    boutonAmbiance = document.createElement("button"); boutonAmbiance.type = "button"; boutonAmbiance.className = "noel-son bascule-ambiance";
+    boutonAmbiance.onclick = e => {
+      e.stopPropagation();
+      try { localStorage.setItem(CLE_AMBIANCE, themeCouleur() === "nohell" ? "noel" : "nohell"); } catch {}
+      applyColorTheme();
+      boutonAmbiance.blur();   // le clavier revient au jeu
+    };
+    document.body.appendChild(boutonAmbiance);
+  }
+  if (!boutonAmbiance) return;
+  const nh = themeCouleur() === "nohell";
+  boutonAmbiance.hidden = !tournoiNoel;
+  boutonAmbiance.textContent = nh ? "🎄" : "🤘";
+  boutonAmbiance.title = nh ? "Passer à l'ambiance Noël" : "Passer à l'ambiance No Hell !";
+  boutonAmbiance.setAttribute("aria-label", boutonAmbiance.title);
 }
 /** Boutons ronds de l'ambiance (son, lecteur Spotify, grille) : rangés sur une ligne de la colonne
  *  de droite, au-dessus du lecteur, au lieu de flotter sur le chevalet (téléphone) ou les personnages. */
@@ -1940,7 +1960,7 @@ const ambianceChoisie = () => { try { return localStorage.getItem("topissimo:amb
 // Thème affiché : celui des réglages, sauf dans le tournoi de la Mort où Halloween est
 // imposé, et dans le tournoi de Noël (ambiance choisie) — sans toucher au réglage enregistré.
 const themeCouleur = () => titresMort ? "halloween"
-  : tournoiNoel ? (["noel", "nohell"].includes(state.settings.colorTheme) ? state.settings.colorTheme : ambianceChoisie())
+  : tournoiNoel ? ambianceChoisie()   // page noel/ ou bouton 🤘/🎄 (les réglages n'y sont pas accessibles)
   : state.settings.colorTheme;
 function applyColorTheme() {
   if (PUBLIC_EVENT && !PUBLIC_NOEL) state.settings.colorTheme = "halloween";
@@ -1952,6 +1972,7 @@ function applyColorTheme() {
   noel.ambiance(theme === "noel");   // décor, neige, guirlande, musiques et cheminée (noel.js)
   nohell.ambiance(theme === "nohell");   // la même, version metal (nohell.js)
   majGrilleSombre();
+  majBoutonAmbiance();
   rangeBoutonsSon();
   if (state.board && $("#board")?.childElementCount) renderBoard();     // cadeau à ouvrir / givre
 }
@@ -7122,7 +7143,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=519`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=520`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));

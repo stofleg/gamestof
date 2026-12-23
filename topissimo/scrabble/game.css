@@ -2100,7 +2100,7 @@ body.in-live #actionRowInGame #btnPause { display: none !important; }
 /* Halloween : deux morts-vivants à la place du squelette qui danse (le pendu reste) */
 body.theme-halloween::before {
   right: 1%; bottom: 0; width: 300px; height: 197px;
-  background: url("zombies.svg?v=519") no-repeat center bottom / contain;
+  background: url("zombies.svg?v=520") no-repeat center bottom / contain;
   filter: drop-shadow(0 0 6px rgba(120,200,90,.25));
   transform-origin: 50% 100%;
   animation: hw-zombies 5s ease-in-out infinite alternate;
@@ -2648,3 +2648,13 @@ body.tournoi-noel:not(.noel-demarrer) #btnStart { display: none !important; }   
 body.tournoi-noel .board:not(.board-cube) { visibility: hidden; }
 /* … ni l'interface à moitié construite, avant le premier rendu du jeu */
 body.tournoi-noel:has(#board:empty) main { visibility: hidden; }
+
+/* Flèches du cube : jaunes comme les boutons ronds (le rond bleu se perdait sur le fond de nuit) */
+body.theme-duplijeu.theme-noel .cube-fleche:not(:disabled), body.theme-duplijeu.theme-nohell .cube-fleche:not(:disabled) {
+  background: #ffd23f; color: #002e44; box-shadow: 0 0 0 2px #fff, 0 3px 10px rgba(0,0,0,.5); }
+body.theme-duplijeu.theme-nohell .cube-fleche:not(:disabled) { color: #1a0d0d; box-shadow: 0 0 0 2px #b3121f, 0 3px 10px rgba(0,0,0,.6); }
+/* Bouton 🤘/🎄 : toujours à la même place, en tête de ligne */
+.sons-ligne .bascule-ambiance { order: -1; }
+body.theme-nohell .sons-ligne .noel-son.bascule-ambiance { background: #ffd23f; color: #002e44; }
+/* Tournoi de Noël : une seule partie, pas de « Partie suivante » */
+body.tournoi-noel #btnNextGame { display: none !important; }
