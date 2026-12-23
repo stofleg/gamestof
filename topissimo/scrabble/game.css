@@ -2100,7 +2100,7 @@ body.in-live #actionRowInGame #btnPause { display: none !important; }
 /* Halloween : deux morts-vivants à la place du squelette qui danse (le pendu reste) */
 body.theme-halloween::before {
   right: 1%; bottom: 0; width: 300px; height: 197px;
-  background: url("zombies.svg?v=518") no-repeat center bottom / contain;
+  background: url("zombies.svg?v=519") no-repeat center bottom / contain;
   filter: drop-shadow(0 0 6px rgba(120,200,90,.25));
   transform-origin: 50% 100%;
   animation: hw-zombies 5s ease-in-out infinite alternate;
@@ -2643,3 +2643,8 @@ body.theme-nohell.in-review .review-panel { background: #1b1517; }   /* le mobil
 /* Tournoi de Noël : interface épurée (ni titre de formule, ni réglages, ni bouton de retour) */
 body.tournoi-noel #gameTitle, body.tournoi-noel #btnSettings, body.tournoi-noel #btnHome, body.tournoi-noel #btnBackToTournament { display: none !important; }
 body.tournoi-noel:not(.noel-demarrer) #btnStart { display: none !important; }   /* « ▶ Démarrer » est dans la fenêtre des règles */
+
+/* Tournoi de Noël : la grille plate (15 × 15) n'apparaît pas avant le cube pendant le chargement */
+body.tournoi-noel .board:not(.board-cube) { visibility: hidden; }
+/* … ni l'interface à moitié construite, avant le premier rendu du jeu */
+body.tournoi-noel:has(#board:empty) main { visibility: hidden; }

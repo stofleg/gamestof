@@ -9,9 +9,9 @@
 //  Le son ne démarre qu'après une première interaction (règle des navigateurs) et se coupe
 //  avec le bouton 🔊/🔇 (choix mémorisé).
 // ============================================================
-import { decor, traineauPasse, CSS_DECOR } from "./noel-decor.js?v=518";
-import { MORCEAUX_NOEL } from "./noel-morceaux.js?v=518";
-import * as spotify from "./spotify.js?v=518";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
+import { decor, traineauPasse, CSS_DECOR } from "./noel-decor.js?v=519";
+import { MORCEAUX_NOEL } from "./noel-morceaux.js?v=519";
+import * as spotify from "./spotify.js?v=519";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
 const CLE = "topissimo:noel-son";
 let horsLigne = false, ctx = null, maitre = null, effets = null, reverb = null, actif = false, bouton = null, passer = null, legende = null;
 let coupe = (() => { try { return localStorage.getItem(CLE) === "off"; } catch { return false; } })();
