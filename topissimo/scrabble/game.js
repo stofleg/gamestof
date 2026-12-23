@@ -1889,7 +1889,8 @@ const themeCouleur = () => titresMort ? "halloween"
 function applyColorTheme() {
   if (PUBLIC_EVENT && !PUBLIC_NOEL) state.settings.colorTheme = "halloween";
   const theme = themeCouleur();
-  document.body.classList.toggle("theme-duplijeu", theme === "duplijeu");
+  // Tournoi de Noël : grille, jetons et badges au style DupliJeu, sous le décor de l'ambiance.
+  document.body.classList.toggle("theme-duplijeu", theme === "duplijeu" || (tournoiNoel && (theme === "noel" || theme === "nohell")));
   document.body.classList.toggle("theme-halloween", theme === "halloween");
   sonHalloween.ambiance(theme === "halloween");
   noel.ambiance(theme === "noel");   // décor, neige, guirlande, musiques et cheminée (noel.js)

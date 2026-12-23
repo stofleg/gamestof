@@ -7,7 +7,7 @@
 //  - Effets : accord de puissance + crash (top trouvé), riff et piqué de vibrato quand le traîneau
 //    en flammes passe (scrabble), « HO ! HO ! HO ! » grogné (mot refusé), roulement de toms et
 //    accord à l'ouverture du cadeau.
-//  - Décor : braises qui montent, guirlande de flammes, paysage infernal (nohell-decor.js).
+//  - Décor : braises qui montent et neige qui tombe, guirlande de flammes, paysage infernal (nohell-decor.js).
 //  Le son ne démarre qu'après une première interaction et se coupe avec 🔊/🔇 (choix mémorisé).
 // ============================================================
 import { decor, traineauPasse, CSS_DECOR } from "./nohell-decor.js?v=517";
@@ -135,19 +135,31 @@ function braises(on) {
   c.className = "noel-neige nh-braises"; c.setAttribute("aria-hidden", "true");
   document.body.prepend(c);
   const g = c.getContext("2d");
-  let W = 0, H = 0, liste = [];
+  let W = 0, H = 0, liste = [], flocons = [];   // braises qui montent + neige qui tombe (mélange)
   const nouvelle = partout => ({ x: Math.random() * W, y: partout ? Math.random() * H : H + 10, r: .6 + Math.random() * 2,
     v: .3 + Math.random() * .9, a: Math.random() * 6.28, va: .01 + Math.random() * .03, vie: 0, teinte: 20 + Math.random() * 30 });
+  const flocon = partout => ({ x: Math.random() * W, y: partout ? Math.random() * H : -10, r: .8 + Math.random() * 2.2,
+    v: .25 + Math.random() * .6, a: Math.random() * 6.28, va: .005 + Math.random() * .015, o: .35 + Math.random() * .45 });
   const taille = () => {
     const k = devicePixelRatio || 1; W = innerWidth; H = innerHeight;
     c.width = W * k; c.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
     const n = Math.round(Math.min(110, W * H / 12000));
     while (liste.length < n) liste.push(nouvelle(true));
     liste.length = n;
+    const nf = Math.round(Math.min(80, W * H / 16000));
+    while (flocons.length < nf) flocons.push(flocon(true));
+    flocons.length = nf;
   };
   addEventListener("resize", taille); taille();
   const pas = () => {
     g.clearRect(0, 0, W, H);
+    g.shadowBlur = 0;
+    for (const f of flocons) {   // neige : pâlit et rosit en descendant vers le brasier
+      if (!reduit) { f.y += f.v * (1 + f.r / 3); f.a += f.va; f.x += Math.sin(f.a) * .45; }
+      if (f.y > H + 5) Object.assign(f, flocon(false));
+      g.globalAlpha = f.o * (1 - .45 * (f.y / H)); g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283);
+      g.fillStyle = f.y / H > .6 ? "#ffe6dc" : "#fff"; g.fill();
+    }
     for (const b of liste) {
       if (!reduit) { b.y -= b.v * (1 + b.r / 3); b.a += b.va; b.x += Math.sin(b.a) * .6; }
       if (b.y < -10) Object.assign(b, nouvelle(false));

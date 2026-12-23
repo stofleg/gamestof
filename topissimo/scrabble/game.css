@@ -2384,17 +2384,33 @@ body.theme-noel .board > .givre::after, body.theme-noel .board-cube .cube-face .
   background: linear-gradient(115deg, rgba(255,255,255,0) 44%, rgba(255,255,255,.32) 49%, rgba(255,255,255,.08) 52%, rgba(255,255,255,0) 56%);
   animation: givreReflet 11s ease-in-out infinite; }
 body.theme-noel .cube-face.R .givre::after { animation-delay: -3s; } body.theme-noel .cube-face.L .givre::after { animation-delay: -6s; } body.theme-noel .cube-face.U .givre::after { animation-delay: -8s; }
-/* cube : faces plus petites et claires → givre plus marqué (bords prisonniers de la glace, voile bleuté) */
+/* cube : givre léger, qui laisse voir les couleurs des cases (mots compte triple des coins compris) :
+   pas de voile blanc aux coins ni sur les bords, juste des fissures de glace et un reflet. */
 body.theme-noel .board-cube .cube-face .givre {
   background:
-    radial-gradient(circle at 0 0, rgba(255,255,255,.95), rgba(225,242,255,.6) 16%, rgba(225,242,255,0) 34%),
-    radial-gradient(circle at 100% 0, rgba(255,255,255,.85), rgba(225,242,255,.45) 14%, rgba(225,242,255,0) 30%),
-    radial-gradient(circle at 0 100%, rgba(255,255,255,.85), rgba(225,242,255,.45) 14%, rgba(225,242,255,0) 30%),
-    radial-gradient(circle at 100% 100%, rgba(255,255,255,.95), rgba(225,242,255,.6) 16%, rgba(225,242,255,0) 34%),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><g fill='none' stroke='%23ffffff' stroke-linecap='round'><g stroke-width='1.6' opacity='.8'><path d='M10 150 L52 104 L70 60 L96 34'/><path d='M52 104 L40 88 M52 104 L70 108 M62 80 L50 70 M62 80 L80 84 M70 60 L60 48 M70 60 L86 60 M84 46 L78 34 M84 46 L98 48'/></g><g stroke-width='1.2' opacity='.7'><path d='M150 12 L118 40 L104 74'/><path d='M118 40 L112 26 M118 40 L132 46 M110 58 L98 52 M110 58 L122 66'/></g><g stroke-width='1' opacity='.8' transform='translate(122 120)'><path d='M0 -9 V9 M-7.8 -4.5 L7.8 4.5 M-7.8 4.5 L7.8 -4.5'/><path d='M-2 -7 L0 -5 L2 -7 M-2 7 L0 5 L2 7'/></g><g stroke-width='.9' opacity='.7' transform='translate(30 30)'><path d='M0 -6 V6 M-5.2 -3 L5.2 3 M-5.2 3 L5.2 -3'/></g></g></svg>"),
-    linear-gradient(160deg, rgba(200,230,255,.3), rgba(255,255,255,.08) 45%, rgba(185,215,255,.28));
-  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 45% 45%, 100% 100%;
-  box-shadow: inset 0 0 calc(var(--cell-size) * 1.6) rgba(255,255,255,.95), inset 0 0 calc(var(--cell-size) * .45) rgba(185,222,255,1); }
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'><g fill='none' stroke='%23ffffff' stroke-linecap='round'><g stroke-width='1.1' opacity='.6'><path d='M10 150 L52 104 L70 60 L96 34'/><path d='M52 104 L40 88 M52 104 L70 108 M62 80 L50 70 M62 80 L80 84 M70 60 L60 48 M70 60 L86 60 M84 46 L78 34 M84 46 L98 48'/></g><g stroke-width='.8' opacity='.5'><path d='M150 12 L118 40 L104 74'/><path d='M118 40 L112 26 M118 40 L132 46 M110 58 L98 52 M110 58 L122 66'/></g><g stroke-width='.8' opacity='.6' transform='translate(122 120)'><path d='M0 -9 V9 M-7.8 -4.5 L7.8 4.5 M-7.8 4.5 L7.8 -4.5'/><path d='M-2 -7 L0 -5 L2 -7 M-2 7 L0 5 L2 7'/></g></g></svg>"),
+    linear-gradient(160deg, rgba(210,235,255,.12), rgba(255,255,255,0) 45%, rgba(190,220,255,.1));
+  background-size: 50% 50%, 100% 100%;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), inset 0 0 calc(var(--cell-size) * .35) rgba(200,230,255,.55); }
+/* Étoile centrale : l'étoile du haut du sapin (dorée, qui scintille), sur la case de l'ambiance. */
+body.theme-noel .board td.center::before, body.theme-nohell .board td.center::before {
+  content: ""; position: absolute; inset: -12%; z-index: 3; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='o' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23fff4b0'/><stop offset='.5' stop-color='%23ffd23f'/><stop offset='1' stop-color='%23c48a00'/></linearGradient></defs><g stroke='%23fff6c8' stroke-width='2.2' stroke-linecap='round' opacity='.85'><path d='M50 2 V11 M50 89 V98 M2 50 H11 M89 50 H98 M16 16 L22 22 M84 16 L78 22 M16 84 L22 78 M84 84 L78 78'/></g><polygon points='50,10 61,38 91,39 67,57 76,87 50,70 24,87 33,57 9,39 39,38' fill='url(%23o)' stroke='%23c48a00' stroke-width='2' stroke-linejoin='round'/><polygon points='50,10 50,70 24,87 33,57 9,39 39,38' fill='%23ffffff' opacity='.22'/><circle cx='42' cy='36' r='4' fill='%23ffffff' opacity='.9'/></svg>") center / contain no-repeat;
+  filter: drop-shadow(0 0 calc(var(--cell-size) * .12) rgba(255,215,80,.95)); animation: etoileSapin 2.6s ease-in-out infinite alternate; }
+body.theme-nohell .board td.center::before { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='o' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ffd0a0'/><stop offset='.5' stop-color='%23ff7a1a'/><stop offset='1' stop-color='%239e1a10'/></linearGradient></defs><g stroke='%23fff6c8' stroke-width='2.2' stroke-linecap='round' opacity='.85'><path d='M50 2 V11 M50 89 V98 M2 50 H11 M89 50 H98 M16 16 L22 22 M84 16 L78 22 M16 84 L22 78 M84 84 L78 78'/></g><polygon points='50,10 61,38 91,39 67,57 76,87 50,70 24,87 33,57 9,39 39,38' fill='url(%23o)' stroke='%239e1a10' stroke-width='2' stroke-linejoin='round'/><polygon points='50,10 50,70 24,87 33,57 9,39 39,38' fill='%23ffffff' opacity='.22'/><circle cx='42' cy='36' r='4' fill='%23ffffff' opacity='.9'/></svg>");
+  filter: drop-shadow(0 0 calc(var(--cell-size) * .14) rgba(255,90,0,.95)); }
+body.theme-noel .board td.center.has-tile::before, body.theme-nohell .board td.center.has-tile::before { content: none; }
+@keyframes etoileSapin { from { transform: scale(.94) rotate(-4deg); opacity: .9; } to { transform: scale(1.04) rotate(4deg); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { body.theme-noel .board td.center::before, body.theme-nohell .board td.center::before { animation: none; } }
+/* DupliJeu peint un fond blanc sous la grille : pas sous le cube (il flotte dans la scène). */
+body.theme-duplijeu .board.board-cube { background: transparent; box-shadow: none; }
+/* Tournoi de Noël (Noël ou No Hell ! + DupliJeu) : badge, étoile et flèches du cube au style DupliJeu. */
+body.theme-duplijeu.theme-noel .board td.center, body.theme-duplijeu.theme-nohell .board td.center { background-color: var(--bonus-dw); }
+body.theme-duplijeu.theme-noel .cube-titre, body.theme-duplijeu.theme-nohell .cube-titre {
+  background: #fff; color: var(--petrol); font-family: Inter, sans-serif; letter-spacing: 0; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+body.theme-duplijeu.theme-noel .cube-fleche, body.theme-duplijeu.theme-nohell .cube-fleche {
+  background: var(--petrol); color: #ffd400; box-shadow: 0 2px 5px rgba(0,0,0,.35); }
+body.theme-duplijeu.theme-noel .cube-fleche:disabled, body.theme-duplijeu.theme-nohell .cube-fleche:disabled { background: #c62828; color: transparent; box-shadow: 0 0 0 2px #fff, 0 2px 5px rgba(0,0,0,.35); }
 @keyframes givreReflet { 0%, 55% { transform: translateX(-60%); } 85%, 100% { transform: translateX(60%); } }
 body.theme-noel .board > .givre::before, body.theme-noel .board-cube .cube-face .givre::before { content: ""; position: absolute; inset: 0;
   background-image: radial-gradient(circle, rgba(255,255,255,.95) 0 1px, transparent 1.6px), radial-gradient(circle, rgba(220,240,255,.9) 0 .8px, transparent 1.4px);
@@ -2556,6 +2572,10 @@ body.theme-nohell .board > .givre::before, body.theme-nohell .board-cube .cube-f
   animation: givreScintille 1.6s ease-in-out infinite alternate; }
 @keyframes nhRougeoie { from { box-shadow: inset 0 0 calc(var(--cell-size) * .9) rgba(255,70,0,.55), inset 0 0 calc(var(--cell-size) * .2) rgba(255,170,0,.8); }
   to { box-shadow: inset 0 0 calc(var(--cell-size) * .6) rgba(255,70,0,.35), inset 0 0 calc(var(--cell-size) * .12) rgba(255,170,0,.55); } }
+/* cube : braises légères, les couleurs des cases (mots compte triple des coins) restent franches */
+body.theme-nohell .board-cube .cube-face .givre { animation-name: nhRougeoieCube; box-shadow: inset 0 0 0 1px rgba(255,120,0,.7), inset 0 0 calc(var(--cell-size) * .35) rgba(255,70,0,.35); }
+@keyframes nhRougeoieCube { from { box-shadow: inset 0 0 0 1px rgba(255,120,0,.7), inset 0 0 calc(var(--cell-size) * .35) rgba(255,70,0,.35); }
+  to { box-shadow: inset 0 0 0 1px rgba(255,170,0,.9), inset 0 0 calc(var(--cell-size) * .5) rgba(255,90,0,.45); } }
 @media (prefers-reduced-motion: reduce) { body.theme-nohell .givre, body.theme-nohell .givre::before { animation: none !important; } }
 
 /* cadeau No Hell ! : papier noir à flammes et têtes de mort, chaîne d'acier, nœud noir et rouge */
