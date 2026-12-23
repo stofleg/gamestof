@@ -2842,7 +2842,9 @@ async function loadTournamentDetail(tournamentId) {
   // Regroupement des parties par TYPE (formule + temps).
   const catKey = g => `${g.mode}|${g.with_joker ? 1 : 0}|${g.time_per_move || 0}`;
   // Tournoi de la Mort : titre Halloween suivi du nom de la formule (ex. « Scream (Voyelles) »).
-  const nomFormule = (m, j) => mort ? `${modeDisplayName(m, j, true)} (${modeNomOrigine(m)})` : modeDisplayName(m, j);
+  // Tournoi de Noël : la formule est la surprise du cadeau, révélée à l'ouverture (stof la voit toujours).
+  const nomFormule = (m, j) => noelT && noelFerme === "avant" && !admin ? "🎁 Formule surprise"
+    : mort ? `${modeDisplayName(m, j, true)} (${modeNomOrigine(m)})` : modeDisplayName(m, j);
   const catLabel = g => `${nomFormule(g.mode, g.with_joker)} · ${g.time_per_move ? g.time_per_move + ' s' : 'illimité'}`;
   const groups = []; const byKey = {};
   for (const g of (games || [])) {
