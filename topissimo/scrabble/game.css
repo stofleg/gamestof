@@ -2402,6 +2402,8 @@ body.theme-nohell .board td.center::before { background-image: url("data:image/s
 body.theme-noel .board td.center.has-tile::before, body.theme-nohell .board td.center.has-tile::before { content: none; }
 @keyframes etoileSapin { from { transform: scale(.94) rotate(-4deg); opacity: .9; } to { transform: scale(1.04) rotate(4deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { body.theme-noel .board td.center::before, body.theme-nohell .board td.center::before { animation: none; } }
+/* Cube : pas de petits triangles autour des cases bonus (ils tombaient mal aux arêtes, entre deux faces). */
+body.theme-duplijeu .board.board-cube td.dl::after, body.theme-duplijeu .board.board-cube td.tl::after, body.theme-duplijeu .board.board-cube td.dw::after, body.theme-duplijeu .board.board-cube td.tw::after, body.theme-duplijeu .board.board-cube td.center::after { content: none; }
 /* DupliJeu peint un fond blanc sous la grille : pas sous le cube (il flotte dans la scène). */
 body.theme-duplijeu .board.board-cube { background: transparent; box-shadow: none; }
 /* Tournoi de Noël (Noël ou No Hell ! + DupliJeu) : badge, étoile et flèches du cube au style DupliJeu. */
