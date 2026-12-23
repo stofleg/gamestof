@@ -1978,6 +1978,7 @@ async function majTitresMort(tournamentId) {
     try {
       const { data } = await window._sb.from("tournaments").select("est_public,name").eq("id", tournamentId).maybeSingle();
       tournoiNoel = estTournoiNoel(data);          // tournoi de Noël : public, mais pas « de la Mort »
+      if (tournoiNoel) try { const l = JSON.parse(localStorage.getItem("topissimo:tournoisNoel") || "[]"); if (!l.includes(String(tournamentId))) localStorage.setItem("topissimo:tournoisNoel", JSON.stringify([...l, String(tournamentId)].slice(-10))); } catch {}
       titresMort = !!data?.est_public && !tournoiNoel;
       if (titresMort) try { const l = JSON.parse(localStorage.getItem("topissimo:tournoisMort") || "[]"); if (!l.includes(String(tournamentId))) localStorage.setItem("topissimo:tournoisMort", JSON.stringify([...l, String(tournamentId)].slice(-20))); } catch {}
     } catch { /* titres d'origine */ }

@@ -172,6 +172,10 @@ async function chargeTournoi() {
   afficheAdmin();
   if (!tournoi) return;
   $("nlTitre").textContent = tournoi.name;
+  try {   // la page de jeu pose le thème de Noël dès son premier affichage (game.html)
+    const l = JSON.parse(localStorage.getItem("topissimo:tournoisNoel") || "[]");
+    if (!l.includes(String(tournoi.id))) localStorage.setItem("topissimo:tournoisNoel", JSON.stringify([...l, String(tournoi.id)].slice(-10)));
+  } catch {}
   const { data: parties } = await sb.from("prepared_games").select("id,name,mode").eq("tournament_id", tournoi.id);
   partie = (parties || []).sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }))[0] || null;
   if (!partie) return;

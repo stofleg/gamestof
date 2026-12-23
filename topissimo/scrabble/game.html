@@ -24,6 +24,17 @@
       if ((q.get("prepared") || q.get("review")) &&
           (localStorage.getItem("currentScope") === "halloween" || (tid && mort.indexOf(String(tid)) >= 0)))
         document.body.classList.add("theme-halloween");
+      // Tournoi de Noël (joueur venu de la page noel/, ou tournoi déjà reconnu) : ambiance
+      // Noël ou No Hell, style duplijeu, grille sombre éventuelle — avant le premier affichage.
+      var noel = JSON.parse(localStorage.getItem("topissimo:tournoisNoel") || "[]");
+      if ((q.get("prepared") || q.get("review")) &&
+          (localStorage.getItem("currentScope") === "noel" || (tid && noel.indexOf(String(tid)) >= 0))) {
+        var amb = localStorage.getItem("topissimo:ambiance-noel") === "nohell" ? "nohell" : "noel";
+        var b = document.body.classList;
+        b.add("theme-duplijeu", "theme-" + amb);
+        var g = localStorage.getItem("topissimo:grille-sombre");
+        if (amb === "nohell" && (g === "1" || (g == null && matchMedia("(prefers-color-scheme: dark)").matches))) b.add("grille-sombre");
+      }
     } catch (e) {}
   })();
 </script>
