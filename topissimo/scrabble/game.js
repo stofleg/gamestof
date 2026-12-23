@@ -1639,6 +1639,8 @@ function ajouteCoupsRestants(statut) {
 // Pause DIFFÉRÉE dans ce tournoi (bouton : à la fin du coup). Changer d'onglet ne l'arrête pas (le chrono
 // continue), mais QUITTER la partie la clôt comme abandonnée. La progression est enregistrée
 // à chaque coup ; si l'on revient sur une partie quittée, elle est close à ce moment-là.
+/** Pause différée (prise à la fin du coup, avant le tirage suivant) : tournois de la Mort et de Noël. */
+const pauseDifferee = () => titresMort || tournoiNoel;
 const partieMortEnCours = () => titresMort && state.prepared && state.started && state.chronoFinal == null && !review.active
   && !(state.paused && state._pauseInfo?.entreCoups);   // en pause entre deux coups : on peut partir
 const MSG_QUITTER = "Quitter la partie ? Dans le tournoi de la Mort, une partie quittée est considérée comme ABANDONNÉE : les coups restants comptent dans ton négatif.";
@@ -3616,7 +3618,7 @@ function nextMove() {
   // tri alpha pour tout le reste de la partie).
   state._tempUnsorted = false;
   if (state.topsping && state.prepared && tsAvantCoup()) return;   // TopSping : pauses, fin de match, coup suivant
-  if (titresMort && state.pauseDemandee && state.prepared && state.started && state.chronoFinal == null
+  if (pauseDifferee() && state.pauseDemandee && state.prepared && state.started && state.chronoFinal == null
       && state.preparedIdx < (state.prepared.moves?.length || 0)) { pauseEntreCoups(); return; }
   // Marathon : dès que l'objectif de 42 tops consécutifs est atteint, victoire →
   // fin immédiate (le temps a été figé au coup gagnant).
@@ -7685,8 +7687,8 @@ function pauseGame({ showModal = true } = {}) {
   }
   // Tournoi de la Mort : la pause est DIFFÉRÉE. Le clic la demande (un 2e clic l'annule) ;
   // elle commence à la fin du coup en cours (top trouvé, temps écoulé ou « Voir le top »),
-  // avant le tirage suivant (cf. nextMove → pauseEntreCoups).
-  if (titresMort) {
+  // avant le tirage suivant (cf. nextMove → pauseEntreCoups). Même chose dans le tournoi de Noël.
+  if (pauseDifferee()) {
     if (!state.started || state.chronoFinal != null || state.isPuzzle) return;
     if (state.paused) { if (showModal) $("#pauseModal").hidden = false; return; }
     state.pauseDemandee = !state.pauseDemandee;
@@ -7722,15 +7724,16 @@ function pauseGame({ showModal = true } = {}) {
  *  l'appareil), une fenêtre explique que la pause attend la fin du coup. Le coup
  *  continue derrière : le chrono ne s'arrête pas pendant la lecture. */
 function explicationPauseMort() {
-  const CLE = "topissimo:pause-mort-expliquee";
+  const CLE = tournoiNoel ? "topissimo:pause-noel-expliquee" : "topissimo:pause-mort-expliquee";
+  const [fondC, texteC, bordC] = tournoiNoel ? ["#0f2a47", "#fff8e6", "#e8c35a"] : ["#1e1028", "#f3e9d2", "#e0661a"];
   try { if (localStorage.getItem(CLE)) return; localStorage.setItem(CLE, "1"); } catch { /* on l'affiche quand même */ }
   const fond = document.createElement("div");
   fond.style.cssText = "position:fixed;inset:0;z-index:5000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.6)";
-  fond.innerHTML = `<div role="dialog" aria-modal="true" style="max-width:400px;background:#1e1028;color:#f3e9d2;border:1px solid #e0661a;border-radius:16px;padding:22px;text-align:center;font:500 1rem/1.5 Inter,sans-serif">
+  fond.innerHTML = `<div role="dialog" aria-modal="true" style="max-width:400px;background:${fondC};color:${texteC};border:2px solid ${bordC};border-radius:16px;padding:22px;text-align:center;font:500 1rem/1.5 Inter,sans-serif">
     <p style="font-size:2rem;margin:0 0 6px">⏸</p>
     <p style="margin:0 0 10px"><b>La pause commencera à la fin de ce coup</b>, quand tu auras trouvé le top ou quand le temps sera écoulé.</p>
     <p style="margin:0 0 16px;opacity:.85">D'ici là, le coup continue et le chrono tourne. Clique de nouveau sur Pause pour l'annuler.</p>
-    <button type="button" style="padding:10px 18px;border-radius:8px;border:0;background:#e0661a;color:#1a1020;font-weight:700;cursor:pointer">J'ai compris</button></div>`;
+    <button type="button" style="padding:10px 18px;border-radius:8px;border:0;background:${tournoiNoel ? "#ffd23f" : "#e0661a"};color:#1a1020;font-weight:700;cursor:pointer">J'ai compris</button></div>`;
   const ferme = () => { fond.remove(); document.removeEventListener("keydown", clavier, true); };
   const clavier = e => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); ferme(); } };
   fond.querySelector("button").onclick = ferme;
@@ -7759,7 +7762,7 @@ function majModalePauseMort() {
   const p = document.querySelector("#pauseModal .content p");
   if (p) p.textContent = "Le chrono est arrêté. Tu peux quitter la page : la partie reprendra au coup suivant.";
   const stop = $("#btnStopFromPause");
-  if (stop) stop.textContent = "☠️ Abandonner la partie";
+  if (stop && titresMort) stop.textContent = "☠️ Abandonner la partie";
 }
 
 // Reprise « gardée » (clic sur ▶ Reprendre) : pour une partie de TOURNOI, on
