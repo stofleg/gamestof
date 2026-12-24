@@ -9,9 +9,9 @@
 //  Le son ne démarre qu'après une première interaction (règle des navigateurs) et se coupe
 //  avec le bouton 🔊/🔇 (choix mémorisé).
 // ============================================================
-import { decor, traineauPasse, CSS_DECOR } from "./noel-decor.js?v=538";
-import { MORCEAUX_NOEL } from "./noel-morceaux.js?v=538";
-import * as spotify from "./spotify.js?v=538";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
+import { decor, traineauPasse, CSS_DECOR } from "./noel-decor.js?v=539";
+import { MORCEAUX_NOEL } from "./noel-morceaux.js?v=539";
+import * as spotify from "./spotify.js?v=539";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
 const CLE = "topissimo:noel-son";
 let horsLigne = false, ctx = null, maitre = null, effets = null, reverb = null, actif = false, bouton = null, passer = null, legende = null;
 let coupe = (() => { try { return localStorage.getItem(CLE) === "off"; } catch { return false; } })();
@@ -27,10 +27,14 @@ function bruit(secondes) {
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return b;
 }
+// Avec Spotify, pas de bouton 🔊 (il ne pourrait pas couper Spotify) : un ancien choix « muet » est
+// ignoré, et le curseur « Effets » règle aussi le feu (0 % = plus aucun son de l'ambiance).
+const muet = () => coupe && !spotify.playlist("noel");
+const niveauFeu = () => NIVEAUX.feu * (spotify.playlist("noel") ? Math.min(1, spotify.curseurEffets()) : 1);
 function initialise() {
   if (ctx) return;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
-  construit(coupe ? 0 : VOLUME);
+  construit(muet() ? 0 : VOLUME);
 }
 const VOLUME = .6;
 function construit(volume) {
@@ -44,7 +48,7 @@ function construit(volume) {
   const humide = ctx.createGain(); humide.gain.value = .35; conv.connect(humide).connect(effets);
   reverb = conv;
   for (const [nom, g] of Object.entries(NIVEAUX)) {
-    bus[nom] = ctx.createGain(); bus[nom].gain.value = g;
+    bus[nom] = ctx.createGain(); bus[nom].gain.value = nom === "feu" && !horsLigne ? niveauFeu() : g;
     bus[nom].connect(["musique", "feu"].includes(nom) ? maitre : effets);
     if (!["feu", "ho", "musique"].includes(nom)) bus[nom].connect(reverb);   // la musique a déjà sa salle
   }
@@ -304,7 +308,7 @@ export function ambiance(on) {
     document.body.append(bouton, passer, legende); majBouton();
   }
   const avecSpotify = spotify.affiche("noel", on);
-  if (bouton) { bouton.hidden = !on; passer.hidden = !on || avecSpotify; }
+  if (bouton) { bouton.hidden = !on || avecSpotify; passer.hidden = !on || avecSpotify; }
   if (on === actif) return;
   if (!on) {
     actif = false; clearTimeout(morceauT); clearTimeout(feuT);
@@ -326,6 +330,8 @@ export function ambiance(on) {
 addEventListener("ambiance-effets", e => {
   if (!ctx || horsLigne || !effets) return;
   effets.gain.setTargetAtTime(spotify.niveauEffets("noel"), ctx.currentTime, .05);
+  bus.feu.gain.setTargetAtTime(niveauFeu(), ctx.currentTime, .05);
+  maitre.gain.setTargetAtTime(muet() ? 0 : VOLUME, ctx.currentTime, .05);
   if (e.detail?.essai && actif) rate();   // au lâcher du curseur : « Ho ! Ho ! Ho ! » pour juger
 });
 

@@ -1,7 +1,7 @@
 //  Worker de la grille du jour : il ne sert plus qu'à porter le dictionnaire,
 //  pour distinguer « ce mot n'existe pas » de « ce mot existe mais ne passe pas
 //  ici ». Les grilles, elles, sont précalculées (outils/genere-grilles.mjs).
-import { Dictionary } from "../scrabble/dictionary.js?v=538";
+import { Dictionary } from "../scrabble/dictionary.js?v=539";
 
 let dict = null;
 

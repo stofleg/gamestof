@@ -10,10 +10,10 @@
 //  - Décor : braises qui montent et neige qui tombe, guirlande de flammes, paysage infernal (nohell-decor.js).
 //  Le son ne démarre qu'après une première interaction et se coupe avec 🔊/🔇 (choix mémorisé).
 // ============================================================
-import { decor, traineauPasse, CSS_DECOR } from "./nohell-decor.js?v=538";
-import { CSS_DECOR as CSS_DECOR_NOEL } from "./noel-decor.js?v=538";
-import { MORCEAUX_NOHELL } from "./nohell-morceaux.js?v=538";
-import * as spotify from "./spotify.js?v=538";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
+import { decor, traineauPasse, CSS_DECOR } from "./nohell-decor.js?v=539";
+import { CSS_DECOR as CSS_DECOR_NOEL } from "./noel-decor.js?v=539";
+import { MORCEAUX_NOHELL } from "./nohell-morceaux.js?v=539";
+import * as spotify from "./spotify.js?v=539";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
 const CLE = "topissimo:nohell-son";
 let ctx = null, maitre = null, effets = null, actif = false, bouton = null, passer = null, legende = null;
 let coupe = (() => { try { return localStorage.getItem(CLE) === "off"; } catch { return false; } })();
@@ -23,18 +23,24 @@ const NIVEAUX = { musique: .67, feu: .13, top: .3, scrabble: .42, ouverture: .4,
 const VOLUME = .6, GAIN_MUSIQUE = .63;
 const url = f => new URL(`musique/${f}`, import.meta.url).href;
 
+// Avec Spotify, pas de bouton 🔊 (il ne pourrait pas couper Spotify) : un ancien choix « muet » est
+// ignoré, et le curseur « Effets » règle aussi le feu (0 % = plus aucun son de l'ambiance).
+const muet = () => coupe && !spotify.playlist("nohell");
+const niveauFeu = () => NIVEAUX.feu * (spotify.playlist("nohell") ? Math.min(1, spotify.curseurEffets()) : 1);
 function initialise() {
   if (ctx) return;
   ctx = new (window.AudioContext || window.webkitAudioContext)();
-  maitre = ctx.createGain(); maitre.gain.value = coupe ? 0 : VOLUME; maitre.connect(ctx.destination);
+  maitre = ctx.createGain(); maitre.gain.value = muet() ? 0 : VOLUME; maitre.connect(ctx.destination);
   // effets (tout sauf musique et feu) : remontés quand Spotify joue, réglables (spotify.niveauEffets)
   effets = ctx.createGain(); effets.gain.value = spotify.niveauEffets("nohell"); effets.connect(maitre);
-  for (const [nom, g] of Object.entries(NIVEAUX)) { bus[nom] = ctx.createGain(); bus[nom].gain.value = g; bus[nom].connect(["musique", "feu"].includes(nom) ? maitre : effets); }
+  for (const [nom, g] of Object.entries(NIVEAUX)) { bus[nom] = ctx.createGain(); bus[nom].gain.value = nom === "feu" ? niveauFeu() : g; bus[nom].connect(["musique", "feu"].includes(nom) ? maitre : effets); }
 }
 // curseur « Effets » du lecteur Spotify (ou Spotify branché / débranché) : niveau des effets
 addEventListener("ambiance-effets", e => {
   if (!ctx || !effets) return;
   effets.gain.setTargetAtTime(spotify.niveauEffets("nohell"), ctx.currentTime, .05);
+  bus.feu.gain.setTargetAtTime(niveauFeu(), ctx.currentTime, .05);
+  maitre.gain.setTargetAtTime(muet() ? 0 : VOLUME, ctx.currentTime, .05);
   if (e.detail?.essai && actif) rate();   // au lâcher du curseur : le rire, pour juger
 });
 
@@ -208,7 +214,7 @@ export function ambiance(on) {
     document.body.append(bouton, passer, legende); majBouton();
   }
   const avecSpotify = spotify.affiche("nohell", on);
-  if (bouton) { bouton.hidden = !on; passer.hidden = !on || avecSpotify; if (!on && legende) legende.hidden = true; }
+  if (bouton) { bouton.hidden = !on || avecSpotify; passer.hidden = !on || avecSpotify; if (!on && legende) legende.hidden = true; }
   if (on === actif) return;
   if (!on) {
     actif = false; clearTimeout(morceauT);
