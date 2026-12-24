@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=534";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=534";
-import * as cubeVue from "./cube-vue.js?v=534";
-import { icosaedre } from "./icosaedre.js?v=534";
-import { Dictionary } from "./dictionary.js?v=534";
-import * as invasion from "./araignees.js?v=534";
-import { REGLES, afficheRegles } from "./regles.js?v=534";
-import * as sonHalloween from "./halloween-son.js?v=534";
-import * as noel from "./noel.js?v=534";
-import * as nohell from "./nohell.js?v=534";
-import * as spotify from "./spotify.js?v=534";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=534";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=534";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=535";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=535";
+import * as cubeVue from "./cube-vue.js?v=535";
+import { icosaedre } from "./icosaedre.js?v=535";
+import { Dictionary } from "./dictionary.js?v=535";
+import * as invasion from "./araignees.js?v=535";
+import { REGLES, afficheRegles } from "./regles.js?v=535";
+import * as sonHalloween from "./halloween-son.js?v=535";
+import * as noel from "./noel.js?v=535";
+import * as nohell from "./nohell.js?v=535";
+import * as spotify from "./spotify.js?v=535";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=535";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=535";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v534";
+const BUILD_VERSION = "garenna-v535";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -2017,6 +2017,7 @@ async function majTitresMort(tournamentId) {
       if (titresMort) try { const l = JSON.parse(localStorage.getItem("topissimo:tournoisMort") || "[]"); if (!l.includes(String(tournamentId))) localStorage.setItem("topissimo:tournoisMort", JSON.stringify([...l, String(tournamentId)].slice(-20))); } catch {}
     } catch { /* titres d'origine */ }
   }
+  if (tournoiNoel && $("#btnBackToTournament")) $("#btnBackToTournament").textContent = "🏠 Accueil du tournoi";
   document.body.classList.toggle("tournoi-noel", tournoiNoel);   // interface épurée (titre, ⚙️, retour masqués)
   applyColorTheme();                                          // thème Halloween imposé
   // Joueur du club dans le tournoi de la Mort : « ← Tournoi » ramène à la page du tournoi.
@@ -7175,7 +7176,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=534`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=535`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
