@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=535";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=535";
-import * as cubeVue from "./cube-vue.js?v=535";
-import { icosaedre } from "./icosaedre.js?v=535";
-import { Dictionary } from "./dictionary.js?v=535";
-import * as invasion from "./araignees.js?v=535";
-import { REGLES, afficheRegles } from "./regles.js?v=535";
-import * as sonHalloween from "./halloween-son.js?v=535";
-import * as noel from "./noel.js?v=535";
-import * as nohell from "./nohell.js?v=535";
-import * as spotify from "./spotify.js?v=535";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=535";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=535";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=536";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=536";
+import * as cubeVue from "./cube-vue.js?v=536";
+import { icosaedre } from "./icosaedre.js?v=536";
+import { Dictionary } from "./dictionary.js?v=536";
+import * as invasion from "./araignees.js?v=536";
+import { REGLES, afficheRegles } from "./regles.js?v=536";
+import * as sonHalloween from "./halloween-son.js?v=536";
+import * as noel from "./noel.js?v=536";
+import * as nohell from "./nohell.js?v=536";
+import * as spotify from "./spotify.js?v=536";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=536";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=536";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v535";
+const BUILD_VERSION = "garenna-v536";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -7176,7 +7176,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=535`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=536`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
@@ -8182,7 +8182,7 @@ function endGame() {
   // Partie terminée → plus rien « à reprendre ».
   if (state.prepared) clearSuspendedPrepared(state.prepared.id); else clearSavedTraining();
   // Si c'est une partie pré-tirée → sauvegarder le résultat
-  if (state.prepared) saveResultIfPrepared().catch(e => console.error("Sauvegarde KO:", e));
+  if (state.prepared) state._finEnregistree = saveResultIfPrepared().catch(e => console.error("Sauvegarde KO:", e));
   // Si c'est un entraînement → sauvegarder l'historique perso
   else saveTrainingGame().catch(e => console.error("Sauvegarde entraînement KO:", e));
 }
@@ -8616,6 +8616,14 @@ if (headerAccueilLink) {
 }
 
 // ── Navigation tournoi ──────────────────────────────────────────────────────
+// Fenêtre de fin du tournoi de Noël : on attend que le résultat soit enregistré (8 s au plus)
+// avant de quitter la page, sinon le joueur pourrait manquer au classement.
+window.accueilTournoiNoel = async function(bouton) {
+  if (bouton.disabled) return;
+  bouton.disabled = true; bouton.textContent = "⏳ Enregistrement…";
+  await Promise.race([Promise.resolve(state._finEnregistree).catch(() => {}), new Promise(r => setTimeout(r, 8000))]);
+  location.href = "../noel/";
+};
 window.goBackToTournament = function() {
   if (state.live) { location.href = "../index.html#tab=direct"; return; }   // direct FFSc
   if (tournoiNoel) { location.href = "../noel/"; return; }   // tournoi de Noël : sa page (résultat, classement)
@@ -8712,6 +8720,7 @@ function updateTournamentNavButtons() {
   if (endModalNextGame) { endModalNextGame.hidden = !isTournament || tournoiNoel; endModalNextGame.disabled = !hasNext; }
   if (_btnNextGame && tournoiNoel) _btnNextGame.hidden = true;   // tournoi de Noël : une seule partie
   const endModalResults = $("#endModalResults");
+  if ($("#endModalAccueil")) $("#endModalAccueil").hidden = !(isTournament && tournoiNoel);
   if (endModalResults) endModalResults.hidden = !isTournament;   // classement : tournoi uniquement
 }
 
