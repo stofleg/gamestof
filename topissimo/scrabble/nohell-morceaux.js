@@ -1,4 +1,4 @@
-// Playlist « No Hell ! » (51 morceaux, 151 min) : chants de Noël du domaine public
+// Playlist « No! Hell! » (51 morceaux, 151 min) : chants de Noël du domaine public
 // réarrangés en metal, produite par topissimo/outils/noel-musique (metal.mjs, fabrique-metal.mjs).
 export const MORCEAUX_NOHELL = [
  {

@@ -1,5 +1,5 @@
 // ============================================================
-//  Ambiance « No Hell ! » (tournoi de Noël, version metal) : les codes de l'ambiance de Noël
+//  Ambiance « No! Hell! » (tournoi de Noël, version metal) : les codes de l'ambiance de Noël
 //  (noel.js) passés au metal.
 //  - Musique : les chants de Noël du domaine public réarrangés en metal (heavy, thrash, ballade,
 //    symphonique), enchaînés dans un ordre aléatoire (nohell-morceaux.js).
@@ -10,10 +10,10 @@
 //  - Décor : braises qui montent et neige qui tombe, guirlande de flammes, paysage infernal (nohell-decor.js).
 //  Le son ne démarre qu'après une première interaction et se coupe avec 🔊/🔇 (choix mémorisé).
 // ============================================================
-import { decor, traineauPasse, CSS_DECOR } from "./nohell-decor.js?v=537";
-import { CSS_DECOR as CSS_DECOR_NOEL } from "./noel-decor.js?v=537";
-import { MORCEAUX_NOHELL } from "./nohell-morceaux.js?v=537";
-import * as spotify from "./spotify.js?v=537";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
+import { decor, traineauPasse, CSS_DECOR } from "./nohell-decor.js?v=538";
+import { CSS_DECOR as CSS_DECOR_NOEL } from "./noel-decor.js?v=538";
+import { MORCEAUX_NOHELL } from "./nohell-morceaux.js?v=538";
+import * as spotify from "./spotify.js?v=538";   // playlist Spotify de l'ambiance, à la place de la playlist intégrée
 const CLE = "topissimo:nohell-son";
 let ctx = null, maitre = null, effets = null, actif = false, bouton = null, passer = null, legende = null;
 let coupe = (() => { try { return localStorage.getItem(CLE) === "off"; } catch { return false; } })();
@@ -187,7 +187,7 @@ function guirlandeFlammes(on) {
 
 // ------------------------------------------------------------ marche / arrêt
 function majBouton() { if (bouton) bouton.textContent = coupe ? "🔇" : "🔊"; }
-/** Allume ou éteint l'ambiance No Hell ! (décor tout de suite, son au premier geste). */
+/** Allume ou éteint l'ambiance No! Hell! (décor tout de suite, son au premier geste). */
 export function ambiance(on) {
   document.body.classList.toggle("theme-nohell", on);
   if (on) for (const [id, css] of [["noelDecorCss", CSS_DECOR_NOEL], ["nohellDecorCss", CSS_DECOR]]) if (!document.getElementById(id)) {
@@ -195,7 +195,7 @@ export function ambiance(on) {
   }
   decor(on); braises(on); guirlandeFlammes(on);
   if (on && !bouton) {
-    bouton = document.createElement("button"); bouton.type = "button"; bouton.className = "noel-son nh-son"; bouton.title = "Son No Hell !";
+    bouton = document.createElement("button"); bouton.type = "button"; bouton.className = "noel-son nh-son"; bouton.title = "Son No! Hell!";
     bouton.onclick = e => {
       e.stopPropagation(); coupe = !coupe;
       try { localStorage.setItem(CLE, coupe ? "off" : "on"); } catch {}

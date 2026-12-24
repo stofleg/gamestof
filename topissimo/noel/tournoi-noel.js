@@ -1,17 +1,17 @@
 // ============================================================
 //  Page publique du tournoi de Noël (grille cube) : création de compte / connexion, puis le
 //  cadeau fermé avec son compte à rebours jusqu'au 25/12 à minuit (heure de Paris), le choix de
-//  l'ambiance (Noël ou No Hell !) avec sa playlist Spotify, et, une fois le cadeau ouvert, la
+//  l'ambiance (Noël ou No! Hell!) avec sa playlist Spotify, et, une fois le cadeau ouvert, la
 //  partie et le classement. Le tournoi ferme le 6/1 à minuit (NOEL_FERMETURE).
 //  Comptes : comme pour Halloween, une inscription ici crée un compte public (scope 'halloween'
 //  en base : il ne voit que les tournois publics). Topissimo renvoie ces comptes ici.
 //  Essais de stof : noel/?essai ouvre le cadeau avant l'heure (pages de jeu comprises),
 //  noel/?exterieur montre la page comme à un inscrit public.
 // ============================================================
-import { NOEL_OUVERTURE, NOEL_FERMETURE, etatNoel, estTournoiNoel } from "../scrabble/engine.js?v=537";
-import * as noel from "../scrabble/noel.js?v=537";
-import * as nohell from "../scrabble/nohell.js?v=537";
-import { PLAYLISTS, idPlaylist } from "../scrabble/spotify.js?v=537";
+import { NOEL_OUVERTURE, NOEL_FERMETURE, etatNoel, estTournoiNoel } from "../scrabble/engine.js?v=538";
+import * as noel from "../scrabble/noel.js?v=538";
+import * as nohell from "../scrabble/nohell.js?v=538";
+import { PLAYLISTS, idPlaylist } from "../scrabble/spotify.js?v=538";
 
 const $ = id => document.getElementById(id);
 const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
@@ -34,7 +34,7 @@ function choisitAmbiance(amb, memorise = true) {
   if (memorise) try { localStorage.setItem(CLE_AMBIANCE, amb); } catch {}
   noel.ambiance(amb === "noel"); nohell.ambiance(amb === "nohell");
   document.querySelectorAll(".nl-amb").forEach(b => { b.classList.toggle("actif", b.dataset.amb === amb); b.setAttribute("aria-pressed", String(b.dataset.amb === amb)); });
-  $("nlEtiquette").innerHTML = amb === "nohell" ? "No Hell !<small>Ouvre si tu l'oses</small>" : "Joyeux Noël !<small>Ouvre-moi</small>";
+  $("nlEtiquette").innerHTML = amb === "nohell" ? "No! Hell!<small>Ouvre si tu l'oses</small>" : "Joyeux Noël !<small>Ouvre-moi</small>";
   // bouton son de l'ambiance rangé dans la carte « Ton ambiance » (il ne flotte pas sur les personnages)
   document.querySelectorAll("body > .noel-son").forEach(b => $("nlSon").append(b));
   const id = idPlaylist(PLAYLISTS[amb]);
@@ -43,7 +43,7 @@ function choisitAmbiance(amb, memorise = true) {
   const zone = $("nlSpotify");
   if (zone.dataset.id === id) return;
   zone.dataset.id = id || "";
-  zone.innerHTML = id ? `<iframe title="Playlist Spotify ${amb === "noel" ? "Noël" : "No Hell !"}" src="https://open.spotify.com/embed/${id}?utm_source=generator&theme=0"
+  zone.innerHTML = id ? `<iframe title="Playlist Spotify ${amb === "noel" ? "Noël" : "No! Hell!"}" src="https://open.spotify.com/embed/${id}?utm_source=generator&theme=0"
       height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>`
     : `<p class="nl-note">La playlist de cette ambiance arrive bientôt.</p>`;
 }
@@ -270,7 +270,7 @@ async function creeTournoi() {
   bouton.disabled = true;
   try {
     etatZ.textContent = "⏳ Chargement du dictionnaire…";
-    const [{ Dictionary }, { generateGame }] = await Promise.all([import("../scrabble/dictionary.js?v=537"), import("../scrabble/generator.js?v=537")]);
+    const [{ Dictionary }, { generateGame }] = await Promise.all([import("../scrabble/dictionary.js?v=538"), import("../scrabble/generator.js?v=538")]);
     const dict = await new Dictionary().load("../scrabble/ods9.txt");
     etatZ.textContent = "⏳ Tirage de la partie… 0 %";
     await new Promise(r => setTimeout(r, 30));

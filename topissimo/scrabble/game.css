@@ -2100,7 +2100,7 @@ body.in-live #actionRowInGame #btnPause { display: none !important; }
 /* Halloween : deux morts-vivants à la place du squelette qui danse (le pendu reste) */
 body.theme-halloween::before {
   right: 1%; bottom: 0; width: 300px; height: 197px;
-  background: url("zombies.svg?v=537") no-repeat center bottom / contain;
+  background: url("zombies.svg?v=538") no-repeat center bottom / contain;
   filter: drop-shadow(0 0 6px rgba(120,200,90,.25));
   transform-origin: 50% 100%;
   animation: hw-zombies 5s ease-in-out infinite alternate;
@@ -2416,7 +2416,7 @@ body.theme-noel .board td.center.has-tile::before, body.theme-nohell .board td.c
 @media (prefers-reduced-motion: reduce) { body.theme-noel .board td.center::before, body.theme-nohell .board td.center::before { animation: none; } }
 /* Cube : pas de petits triangles autour des cases bonus (ils tombaient mal aux arêtes, entre deux faces). */
 body.theme-duplijeu .board.board-cube td.dl::after, body.theme-duplijeu .board.board-cube td.tl::after, body.theme-duplijeu .board.board-cube td.dw::after, body.theme-duplijeu .board.board-cube td.tw::after, body.theme-duplijeu .board.board-cube td.center::after { content: none; }
-/* No Hell ! en grille noire (environnement sombre, au choix du joueur : body.grille-sombre) */
+/* No! Hell! en grille noire (environnement sombre, au choix du joueur : body.grille-sombre) */
 body.theme-nohell.grille-sombre { --normal: #161113; --bonus-dl: #2b6676; --bonus-tl: #1f4e78; --bonus-dw: #7d2a35; --bonus-tw: #c0141f; }
 body.theme-nohell.grille-sombre .board { background: #0d0a0b; }
 body.theme-nohell.grille-sombre .board.board-cube { background: transparent; }
@@ -2442,7 +2442,7 @@ body.theme-nohell.grille-sombre .board td.cursor.dir-v::before { background-imag
 .sons-ligne .noel-son, .sons-ligne .noel-son.nh-son { background: #ffd23f; color: #002e44; }   /* bien visibles : fond jaune */
 /* DupliJeu peint un fond blanc sous la grille : pas sous le cube (il flotte dans la scène). */
 body.theme-duplijeu .board.board-cube { background: transparent; box-shadow: none; }
-/* Tournoi de Noël (Noël ou No Hell ! + DupliJeu) : badge, étoile et flèches du cube au style DupliJeu. */
+/* Tournoi de Noël (Noël ou No! Hell! + DupliJeu) : badge, étoile et flèches du cube au style DupliJeu. */
 body.theme-duplijeu.theme-noel .board td.center, body.theme-duplijeu.theme-nohell .board td.center { background-color: var(--bonus-dw); }
 body.theme-duplijeu.theme-noel .cube-titre, body.theme-duplijeu.theme-nohell .cube-titre {
   background: #fff; color: var(--petrol); font-family: Inter, sans-serif; letter-spacing: 0; box-shadow: 0 1px 3px rgba(0,0,0,.25); }
@@ -2552,7 +2552,7 @@ body.theme-noel .board > .givre::before, body.theme-noel .board-cube .cube-face 
 @media (prefers-reduced-motion: reduce) { .regles-swipe .rs-cube, .regles-swipe .rs-doigt { animation: none; } }
 
 /* ============================================================
-   Thème « No Hell ! » (nohell.js, nohell-decor.js) : Noël version metal. Ciel rouge sang, braises
+   Thème « No! Hell! » (nohell.js, nohell-decor.js) : Noël version metal. Ciel rouge sang, braises
    qui montent, guirlande de flammes sur une chaîne, panneaux noirs bordés de rouge, chevalet en
    acier clouté, grille cernée de braises. Réservé à stof (choix proposé à l'ouverture du tournoi).
    ============================================================ */
@@ -2616,7 +2616,7 @@ body.theme-nohell .board-cube .cube-face .givre { animation-name: nhRougeoieCube
   to { box-shadow: inset 0 0 0 1px rgba(255,170,0,.9), inset 0 0 calc(var(--cell-size) * .5) rgba(255,90,0,.45); } }
 @media (prefers-reduced-motion: reduce) { body.theme-nohell .givre, body.theme-nohell .givre::before { animation: none !important; } }
 
-/* cadeau No Hell ! : papier noir à flammes et têtes de mort, chaîne d'acier, nœud noir et rouge */
+/* cadeau No! Hell! : papier noir à flammes et têtes de mort, chaîne d'acier, nœud noir et rouge */
 body.theme-nohell .board .papier { background-color: #151214;
   background-image:
     linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,0) 40%, rgba(0,0,0,.25)),
@@ -2627,7 +2627,7 @@ body.theme-nohell .board .noeud svg path, body.theme-nohell .board .noeud svg el
 body.theme-nohell .board .etiquette { background: #120d0f; color: #ff8a00; font-family: Impact, 'Arial Black', sans-serif; letter-spacing: .04em; box-shadow: 0 0 0 2px #b3121f, 0 3px 8px rgba(0,0,0,.5); }
 body.theme-nohell .board .etiquette small { color: #f1e6dc; font-family: Inter, sans-serif; letter-spacing: 0; }
 
-/* choix de l'ambiance (Noël ou No Hell !) */
+/* choix de l'ambiance (Noël ou No! Hell!) */
 .choix-ambiance .regles-boite { max-width: 560px; }
 .amb-cartes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 4px; }
 .amb-carte { display: grid; justify-items: center; gap: 6px; padding: 16px 12px 14px; border-radius: 14px; border: 0; cursor: pointer; text-align: center;

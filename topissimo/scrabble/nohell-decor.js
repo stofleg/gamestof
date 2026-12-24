@@ -1,5 +1,5 @@
 // ============================================================
-//  Décor « No Hell ! » (l'ambiance de Noël version metal), dessiné en SVG (aucun fichier) :
+//  Décor « No! Hell! » (l'ambiance de Noël version metal), dessiné en SVG (aucun fichier) :
 //  ciel rouge sang et lune de sang, rochers et lave en bas de l'écran ; à gauche une pile
 //  d'amplis et un sapin calciné aux boules de braise ; à droite le père Noël en blouson clouté qui
 //  joue d'une guitare en V, un renne aux yeux rouges et des lutins qui headbanguent, cornes levées.

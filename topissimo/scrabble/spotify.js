@@ -1,4 +1,4 @@
-// Lecteur Spotify des ambiances Noël et No Hell ! : à la place de la playlist intégrée, un
+// Lecteur Spotify des ambiances Noël et No! Hell! : à la place de la playlist intégrée, un
 // lecteur Spotify (intégration officielle open.spotify.com/embed), en bas de la colonne de droite.
 //  • PLAYLISTS : la playlist (ou l'album) de chaque ambiance, pour tous les joueurs (lien Spotify ou identifiant).
 //    Vide = la playlist intégrée (noel-morceaux.js, nohell-morceaux.js) reste jouée.
@@ -11,7 +11,7 @@ export const PLAYLISTS = {
   noel: "album/3QytvJQrCIXQoTKy265eIS",     // https://open.spotify.com/album/3QytvJQrCIXQoTKy265eIS (un album)
   nohell: "3iPks7d617sYEnoyUtQfXu",   // https://open.spotify.com/playlist/3iPks7d617sYEnoyUtQfXu (playlist metal)
 };
-const NOMS = { noel: "Noël", nohell: "No Hell !" };
+const NOMS = { noel: "Noël", nohell: "No! Hell!" };
 const cleEssai = amb => `topissimo:spotify:${amb}`;
 
 /** Ce qu'il faut jouer, sous la forme « playlist/ID » ou « album/ID », tiré d'un lien

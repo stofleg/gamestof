@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=537";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=537";
-import * as cubeVue from "./cube-vue.js?v=537";
-import { icosaedre } from "./icosaedre.js?v=537";
-import { Dictionary } from "./dictionary.js?v=537";
-import * as invasion from "./araignees.js?v=537";
-import { REGLES, afficheRegles } from "./regles.js?v=537";
-import * as sonHalloween from "./halloween-son.js?v=537";
-import * as noel from "./noel.js?v=537";
-import * as nohell from "./nohell.js?v=537";
-import * as spotify from "./spotify.js?v=537";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=537";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=537";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=538";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=538";
+import * as cubeVue from "./cube-vue.js?v=538";
+import { icosaedre } from "./icosaedre.js?v=538";
+import { Dictionary } from "./dictionary.js?v=538";
+import * as invasion from "./araignees.js?v=538";
+import { REGLES, afficheRegles } from "./regles.js?v=538";
+import * as sonHalloween from "./halloween-son.js?v=538";
+import * as noel from "./noel.js?v=538";
+import * as nohell from "./nohell.js?v=538";
+import * as spotify from "./spotify.js?v=538";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=538";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=538";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -78,7 +78,7 @@ const review = {
 //   ?review=ID   → revoir une partie déjà jouée (lecture seule)
 const URL_PARAMS = new URLSearchParams(location.search);
 // Joueur d'un tournoi public : uniquement les parties de son tournoi, et retour vers la page
-// du tournoi. Halloween (thème imposé) ou Noël (page noel/ : ambiance Noël ou No Hell !).
+// du tournoi. Halloween (thème imposé) ou Noël (page noel/ : ambiance Noël ou No! Hell!).
 // En base, les deux sont des comptes « publics » (scope 'halloween') ; currentScope dit d'où vient le joueur.
 const PUBLIC_NOEL = localStorage.getItem("currentScope") === "noel";
 const PUBLIC_EVENT = PUBLIC_NOEL || localStorage.getItem("currentScope") === "halloween";
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v537";
+const BUILD_VERSION = "garenna-v538";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -577,7 +577,7 @@ const NOEUD_SVG = `<div class="noeud"><svg viewBox="0 0 200 120" aria-hidden="tr
     <ellipse cx="100" cy="64" rx="13" ry="15" fill="url(#orNoeud)" stroke="#a87a22" stroke-width="2"/>
   </svg></div>`;
 const etiquette = () => themeCouleur() === "nohell"
-  ? `<div class="etiquette">No Hell !<small>Ouvre si tu l'oses</small></div>`
+  ? `<div class="etiquette">No! Hell!<small>Ouvre si tu l'oses</small></div>`
   : `<div class="etiquette">Joyeux Noël !<small>Ouvre-moi</small></div>`;
 function emballePlateau(div) {
   const ouvre = e => { e.stopPropagation(); $("#btnStart")?.click(); };
@@ -606,7 +606,7 @@ async function ouvreCadeau() {
   renderBoard();
 }
 /** Tournoi de Noël (grille cube) : à l'ouverture, le joueur choisit son ambiance, Noël ou
- *  No Hell ! (la version metal). Choix mémorisé ; on en change dans ⚙️ (Couleurs). */
+ *  No! Hell! (la version metal). Choix mémorisé ; on en change dans ⚙️ (Couleurs). */
 const CLE_AMBIANCE = "topissimo:ambiance-noel";
 async function proposeAmbianceNoel() {
   // tournoi de Noël : pour tous ; ailleurs (grille cube à l'entraînement) : stof seulement
@@ -622,7 +622,7 @@ async function proposeAmbianceNoel() {
         <div class="amb-cartes">
           <button type="button" class="amb-carte amb-noel" data-amb="noel"><span class="amb-ico">🎄</span><b>Noël</b>
             <small>Neige, chants de Noël, feu de cheminée, et le traîneau du père Noël à chaque scrabble.</small></button>
-          <button type="button" class="amb-carte amb-nohell" data-amb="nohell"><span class="amb-ico">🤘</span><b>No Hell !</b>
+          <button type="button" class="amb-carte amb-nohell" data-amb="nohell"><span class="amb-ico">🤘</span><b>No! Hell!</b>
             <small>Noël version metal : guitares saturées, braises, et le père Noël en blouson clouté.</small></button>
         </div>
         <p class="regles-pied">${PUBLIC_NOEL ? "Tu pourras en changer à tout moment avec le bouton 🤘 / 🎄." : "Tu pourras en changer dans ⚙️ (Couleurs)."}</p>
@@ -636,8 +636,8 @@ async function proposeAmbianceNoel() {
   saveSettings(); saveSettingsToSupabase().catch(() => {});
   applyColorTheme();
 }
-// ---- No Hell ! : grille noire ou claire -------------------------------------------------
-// Au premier lancement en No Hell !, on propose la grille noire (recommandée si l'ordinateur est
+// ---- No! Hell! : grille noire ou claire -------------------------------------------------
+// Au premier lancement en No! Hell!, on propose la grille noire (recommandée si l'ordinateur est
 // en mode sombre). Le choix est gardé dans le navigateur ; le bouton 🌑/☀️ (en bas à droite) le change.
 const CLE_GRILLE = "topissimo:grille-sombre";
 const ordiSombre = () => matchMedia("(prefers-color-scheme: dark)").matches;
@@ -674,7 +674,7 @@ function majBoutonAmbiance() {
   const nh = themeCouleur() === "nohell";
   boutonAmbiance.hidden = !tournoiNoel;
   boutonAmbiance.textContent = nh ? "🎄" : "🤘";
-  boutonAmbiance.title = nh ? "Passer à l'ambiance Noël" : "Passer à l'ambiance No Hell !";
+  boutonAmbiance.title = nh ? "Passer à l'ambiance Noël" : "Passer à l'ambiance No! Hell!";
   boutonAmbiance.setAttribute("aria-label", boutonAmbiance.title);
 }
 /** Boutons ronds de l'ambiance (son, lecteur Spotify, grille) : rangés sur une ligne de la colonne
@@ -698,7 +698,7 @@ async function proposeGrilleSombre() {
     const carte = (val, ico, titre, txt) => `<button type="button" class="amb-carte ${val ? "amb-nohell" : "amb-clair"}" data-v="${val ? 1 : 0}"><span class="amb-ico">${ico}</span><b>${titre}</b>
         <small>${txt}${val === sombre ? "<br><em>Conseillé : ton ordinateur est en mode " + (sombre ? "sombre" : "clair") + ".</em>" : ""}</small></button>`;
     fond.innerHTML = `<div class="regles-boite" role="dialog" aria-modal="true" aria-labelledby="choixGrilleTitre">
-        <div class="regles-sur">No Hell !</div>
+        <div class="regles-sur">No! Hell!</div>
         <h2 id="choixGrilleTitre">Grille noire ou claire ?</h2>
         <div class="amb-cartes">${carte(true, "🌑", "Grille noire", "Cases sombres, plus reposant dans le noir.")}${carte(false, "☀️", "Grille claire", "Les couleurs habituelles de la grille.")}</div>
         <p class="regles-pied">Tu pourras en changer à tout moment avec le bouton 🌑 / ☀️ en bas à droite.</p>
@@ -1965,7 +1965,7 @@ function applyRackPos() {
 // Parties du tournoi de la Mort (voir majTitresMort plus bas).
 // Valeur provisoire reprise du thème posé avant l'affichage (game.html), confirmée par majTitresMort.
 let titresMort = (PUBLIC_EVENT && !PUBLIC_NOEL) || document.body.classList.contains("theme-halloween");
-// Partie du tournoi de Noël (voir majTitresMort) : ambiance Noël ou No Hell !, au choix du joueur.
+// Partie du tournoi de Noël (voir majTitresMort) : ambiance Noël ou No! Hell!, au choix du joueur.
 // Comme titresMort, valeur provisoire reprise de l'habillage posé par game.html : sans elle, un membre
 // du club (ou stof) voyait l'interface habituelle le temps que la base confirme le tournoi.
 let tournoiNoel = PUBLIC_NOEL || document.body.classList.contains("tournoi-noel");
@@ -4740,7 +4740,7 @@ window.openSettings = () => {
   $("#optShowCoords").checked = state.settings.showCoords;
   $("#optShowPace").checked = state.settings.showPace !== false;
   $("#optColorTheme").value = state.settings.colorTheme || "classic";
-  // Playlists Spotify des ambiances Noël et No Hell ! (stof, comme ces thèmes) : essai sur cet appareil.
+  // Playlists Spotify des ambiances Noël et No! Hell! (stof, comme ces thèmes) : essai sur cet appareil.
   { const zone = $("#spotifyReglages"), dispo = !!document.querySelector('#optColorTheme option[value="noel"]');
     if (zone) zone.style.display = dispo ? "block" : "none";
     if (dispo) { $("#optSpotifyNoel").value = spotify.essai("noel"); $("#optSpotifyNohell").value = spotify.essai("nohell"); } }
@@ -5038,7 +5038,7 @@ function populateAdminModes() {
     const edOpt = document.querySelector('#optPlayMode option[value="editor"]');
     if (edOpt) edOpt.remove();
     // Thème Halloween : réservé au superadmin… et imposé au tournoi public.
-    // (Tournoi de Noël : l'ambiance Noël / No Hell ! choisie s'applique d'elle-même, voir themeCouleur.)
+    // (Tournoi de Noël : l'ambiance Noël / No! Hell! choisie s'applique d'elle-même, voir themeCouleur.)
     if (PUBLIC_EVENT && !PUBLIC_NOEL) { state.settings.colorTheme = "halloween"; applyColorTheme(); }
     else {
       document.querySelector('#optColorTheme option[value="halloween"]')?.remove();
@@ -7176,7 +7176,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=537`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=538`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
