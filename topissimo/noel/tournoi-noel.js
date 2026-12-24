@@ -8,10 +8,10 @@
 //  Essais de stof : noel/?essai ouvre le cadeau avant l'heure (pages de jeu comprises),
 //  noel/?exterieur montre la page comme à un inscrit public.
 // ============================================================
-import { NOEL_OUVERTURE, NOEL_FERMETURE, etatNoel, estTournoiNoel } from "../scrabble/engine.js?v=536";
-import * as noel from "../scrabble/noel.js?v=536";
-import * as nohell from "../scrabble/nohell.js?v=536";
-import { PLAYLISTS, idPlaylist } from "../scrabble/spotify.js?v=536";
+import { NOEL_OUVERTURE, NOEL_FERMETURE, etatNoel, estTournoiNoel } from "../scrabble/engine.js?v=537";
+import * as noel from "../scrabble/noel.js?v=537";
+import * as nohell from "../scrabble/nohell.js?v=537";
+import { PLAYLISTS, idPlaylist } from "../scrabble/spotify.js?v=537";
 
 const $ = id => document.getElementById(id);
 const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
@@ -270,7 +270,7 @@ async function creeTournoi() {
   bouton.disabled = true;
   try {
     etatZ.textContent = "⏳ Chargement du dictionnaire…";
-    const [{ Dictionary }, { generateGame }] = await Promise.all([import("../scrabble/dictionary.js?v=536"), import("../scrabble/generator.js?v=536")]);
+    const [{ Dictionary }, { generateGame }] = await Promise.all([import("../scrabble/dictionary.js?v=537"), import("../scrabble/generator.js?v=537")]);
     const dict = await new Dictionary().load("../scrabble/ods9.txt");
     etatZ.textContent = "⏳ Tirage de la partie… 0 %";
     await new Promise(r => setTimeout(r, 30));
@@ -312,6 +312,11 @@ async function afficheClassement() {
       <td class="n"><button class="nl-feuille" type="button" data-i="${i}" title="Feuille de route de ${echappe(r.name)}">📋</button></td></tr>`).join("")
   }</table><p class="nl-note">Classement aux points marqués ; à égalité, le plus rapide passe devant. Seules les parties terminées comptent. 📋 : la feuille de route du joueur, coup par coup.</p>`;
   $("nlClassement").innerHTML = table + statistiques(resultatsTous, duree);
+  // Bouton « 📊 Statistiques » de la partie : on arrive directement sur le classement et les statistiques.
+  if (location.hash === "#classement") {
+    history.replaceState(null, "", location.pathname + location.search);
+    requestAnimationFrame(() => $("nlCarteClassement").scrollIntoView({ block: "start" }));
+  }
   $("nlClassement").querySelectorAll(".nl-feuille").forEach(b => b.onclick = () => feuilleDeRoute(resultatsTous[+b.dataset.i]));
 }
 
