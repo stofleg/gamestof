@@ -12,10 +12,10 @@ import {
   bagTotalVowels, bagTotalConsonants, GAME_MODES, layoutPourMode, snakeEndpointsAfter, gigogneRackSize,
   bagFor, valuesFor, setLetterValues, LETTER_VALUE, isCrossingCell, wordHiddenCount,
   drawVowelRack, MARATHON_GAMES, consonnesDisponibles, jokersDisponibles, tireOeufs, setGeometrie, GEO_CLASSIQUE,
-} from "./engine.js?v=540";
-import { GEO_CUBE, coupRegleCube } from "./cube.js?v=540";
-import { findTopRanked, findTop, snakeBestTop } from "./topfinder.js?v=540";
-import { decoupeRegions } from "./puzzle-pieces.js?v=540";
+} from "./engine.js?v=541";
+import { GEO_CUBE, coupRegleCube } from "./cube.js?v=541";
+import { findTopRanked, findTop, snakeBestTop } from "./topfinder.js?v=541";
+import { decoupeRegions } from "./puzzle-pieces.js?v=541";
 
 const VOWELS_GEN = new Set(["A", "E", "I", "O", "U", "Y"]);
 
