@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=541";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=541";
-import * as cubeVue from "./cube-vue.js?v=541";
-import { icosaedre } from "./icosaedre.js?v=541";
-import { Dictionary } from "./dictionary.js?v=541";
-import * as invasion from "./araignees.js?v=541";
-import { REGLES, afficheRegles } from "./regles.js?v=541";
-import * as sonHalloween from "./halloween-son.js?v=541";
-import * as noel from "./noel.js?v=541";
-import * as nohell from "./nohell.js?v=541";
-import * as spotify from "./spotify.js?v=541";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=541";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=541";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=542";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=542";
+import * as cubeVue from "./cube-vue.js?v=542";
+import { icosaedre } from "./icosaedre.js?v=542";
+import { Dictionary } from "./dictionary.js?v=542";
+import * as invasion from "./araignees.js?v=542";
+import { REGLES, afficheRegles } from "./regles.js?v=542";
+import * as sonHalloween from "./halloween-son.js?v=542";
+import * as noel from "./noel.js?v=542";
+import * as nohell from "./nohell.js?v=542";
+import * as spotify from "./spotify.js?v=542";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=542";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=542";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v541";
+const BUILD_VERSION = "garenna-v542";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -752,13 +752,17 @@ function renderBoardCube(div, caseHtml) {
   }
 }
 let cubeSuivi = "";
-/** Cube : tourne pour montrer des cases (le top joué…) ; le curseur actuel est tenu pour « vu ». */
+/** Cube : tourne pour montrer des cases (le top joué…). Mot sur une seule face : elle est mise bien de
+ *  face, même si on la voyait déjà de biais depuis une arête ; mot sur deux faces : vue sur l'arête.
+ *  Le curseur actuel est tenu pour « vu » (sans lettres en cours : elles sont retirées avec le top),
+ *  sinon le cube repartirait vers lui au rendu suivant. */
 function montreSurCube(cases) {
-  cubeSuivi = state.cursor ? `${state.cursor.row},${state.cursor.col},${state.pending.length}` : "";
+  cubeSuivi = state.cursor ? `${state.cursor.row},${state.cursor.col},0` : "";
   const faces = cases.map(([r, c]) => versFace(r, c)?.[0]);
   // la face qui porte le plus de lettres du mot d'abord
   const n = f => faces.filter(x => x === f).length;
-  cubeVue.voir([...new Set(faces)].sort((a, b) => n(b) - n(a)));
+  const uniques = [...new Set(faces)].sort((a, b) => n(b) - n(a));
+  cubeVue.voir(uniques, uniques.length === 1);
 }
 
 /** Gestionnaires des cases (clic, glisser-déposer, toucher…), grille classique comme cube. */
@@ -7176,7 +7180,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=541`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=542`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
