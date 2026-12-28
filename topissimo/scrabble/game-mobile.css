@@ -546,3 +546,26 @@
     max-width: 100vw; overflow: hidden; contain: paint; }
   .board.board-cube .cube-face table { width: 100%; height: 100%; }
 }
+
+/* ============================================================
+   Grille cube : bouton Pause direct, en haut à droite. Il suit #btnPause (menu Actions) :
+   absent quand la pause n'existe pas, orange tant qu'une pause demandée attend la fin du coup.
+   ============================================================ */
+@media (max-width: 700px) {
+  body:has(.board-cube):has(#btnPause:not([hidden])):not(.partie-finie):not(.in-review):not(.in-live) .pause-directe {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    order: 9; flex-shrink: 0; height: 28px; margin: 0 0 0 auto; padding: 0 12px; border: 0; border-radius: 999px;
+    background: #ffdd00; color: #002e44; font: 700 13px 'Inter', sans-serif; white-space: nowrap;
+    cursor: pointer; touch-action: manipulation; position: relative;
+  }
+  .pause-directe::after { content: ""; position: absolute; inset: -5px -7px; }   /* zone de toucher plus grande que le bouton */
+  .pause-directe:active { transform: scale(.95); }
+  .pause-directe .pc-oui { display: none; }
+  body:has(#btnPause.pause-demandee) .pause-directe { background: #c94f0c !important; color: #fff !important; }
+  body:has(#btnPause.pause-demandee) .pause-directe .pc-oui { display: inline; }
+  body:has(#btnPause.pause-demandee) .pause-directe .pc-non { display: none; }
+}
+/* très petit écran : « Pause demandée » tient à côté des trois boutons ronds de No! Hell! */
+@media (max-width: 350px) {
+  body:has(#btnPause.pause-demandee) .pause-directe { padding: 0 7px !important; gap: 3px !important; font-size: 12px !important; }
+}

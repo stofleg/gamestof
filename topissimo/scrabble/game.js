@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=539";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=539";
-import * as cubeVue from "./cube-vue.js?v=539";
-import { icosaedre } from "./icosaedre.js?v=539";
-import { Dictionary } from "./dictionary.js?v=539";
-import * as invasion from "./araignees.js?v=539";
-import { REGLES, afficheRegles } from "./regles.js?v=539";
-import * as sonHalloween from "./halloween-son.js?v=539";
-import * as noel from "./noel.js?v=539";
-import * as nohell from "./nohell.js?v=539";
-import * as spotify from "./spotify.js?v=539";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=539";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=539";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=540";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=540";
+import * as cubeVue from "./cube-vue.js?v=540";
+import { icosaedre } from "./icosaedre.js?v=540";
+import { Dictionary } from "./dictionary.js?v=540";
+import * as invasion from "./araignees.js?v=540";
+import { REGLES, afficheRegles } from "./regles.js?v=540";
+import * as sonHalloween from "./halloween-son.js?v=540";
+import * as noel from "./noel.js?v=540";
+import * as nohell from "./nohell.js?v=540";
+import * as spotify from "./spotify.js?v=540";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=540";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=540";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v539";
+const BUILD_VERSION = "garenna-v540";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -7176,7 +7176,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=539`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=540`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
@@ -8578,6 +8578,8 @@ $$(".annot-btn[data-tool]").forEach(b => {
 $("#btnStart").onclick = async () => { if (cadeauEmballe()) await ouvreCadeau(); startGame(); };
 $("#btnGiveUp").onclick = revealTop;
 $("#btnPause").onclick = pauseGame;
+// Grille cube sur téléphone : Pause en haut à droite (affichage et état : game-mobile.css, d'après #btnPause)
+$("#btnPauseDirecte").onclick = e => { e.currentTarget.blur(); pauseGame(); };
 $("#btnResume").onclick = resumeGameGuarded;
 // « Arrêter la partie » depuis la pause : même effet que dans les paramètres
 // (stoppe net sans révéler les coups, revient à l'écran pré-démarrage), en
