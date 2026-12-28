@@ -31,19 +31,19 @@ import {
   drawVowelRack, VOWELS_NO_Y, MARATHON_TARGET, MARATHON_GAMES, consonnesDisponibles, CONSONANTS_FR, jokersDisponibles,
   tireOeufs, POINTS_OEUF, jokerHorsReliquat, lettresAuChoix,
   geometrie, setGeometrie, casesLigne, GEO_CLASSIQUE, MORT_CLOS, FORMULES_MORT, TITRES_MORT,
-  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=542";
-import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=542";
-import * as cubeVue from "./cube-vue.js?v=542";
-import { icosaedre } from "./icosaedre.js?v=542";
-import { Dictionary } from "./dictionary.js?v=542";
-import * as invasion from "./araignees.js?v=542";
-import { REGLES, afficheRegles } from "./regles.js?v=542";
-import * as sonHalloween from "./halloween-son.js?v=542";
-import * as noel from "./noel.js?v=542";
-import * as nohell from "./nohell.js?v=542";
-import * as spotify from "./spotify.js?v=542";
-import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=542";
-import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=542";
+  estTournoiNoel, etatNoel, NOEL_OUVERTURE } from "./engine.js?v=543";
+import { GEO_CUBE, versFace, versPatron, coupRegleCube, NOM_FACE } from "./cube.js?v=543";
+import * as cubeVue from "./cube-vue.js?v=543";
+import { icosaedre } from "./icosaedre.js?v=543";
+import { Dictionary } from "./dictionary.js?v=543";
+import * as invasion from "./araignees.js?v=543";
+import { REGLES, afficheRegles } from "./regles.js?v=543";
+import * as sonHalloween from "./halloween-son.js?v=543";
+import * as noel from "./noel.js?v=543";
+import * as nohell from "./nohell.js?v=543";
+import * as spotify from "./spotify.js?v=543";
+import { findTop, findTopRanked, rankIsotops, snakeBestTop, snakeMoveLegal } from "./topfinder.js?v=543";
+import { TOURS, TEMPS_COUP, nouveauTournoi, nouvellePartie, jouerPoint, scoreJeu, niveauAtteint, nomNiveau } from "./topsping-regles.js?v=543";
 
 // État du mode review (parcours coup par coup)
 // ===== Géométrie de la grille : classique (15 × 15) ou cube (patron 45 × 60, voir cube.js) =====
@@ -102,7 +102,7 @@ const FFSC_LIVE = URL_PARAMS.get("ffsclive");      // jouer une partie FFSC en d
 // Version de ce build JS. Doit correspondre au CACHE du service worker (sw.js)
 // et à EXPECTED_SW_CACHE (app.js). Sert à détecter un code périmé servi par un
 // service worker non mis à jour (cause probable des "tirages d'ailleurs").
-const BUILD_VERSION = "garenna-v542";
+const BUILD_VERSION = "garenna-v543";
 
 // ============================================================
 //  Diagnostic — journal d'événements transmis en fin de partie
@@ -763,6 +763,32 @@ function montreSurCube(cases) {
   const n = f => faces.filter(x => x === f).length;
   const uniques = [...new Set(faces)].sort((a, b) => n(b) - n(a));
   cubeVue.voir(uniques, uniques.length === 1);
+}
+
+/** Cube, une fois le top posé : le curseur est ramené sur la face montrée (celle du top), sur une case
+ *  libre — la suivante du mot si possible, sinon la plus proche. Déjà sur cette face : il ne bouge pas. */
+function curseurSurFaceDuTop(cases) {
+  if (!state.cursor || !cases.length) return;
+  const face = (r, c) => versFace(r, c)?.[0], faces = cases.map(([r, c]) => face(r, c));
+  const bonne = c => faces.includes(face(c.row, c.col)) && !isOccupied(c.row, c.col);
+  if (!bonne(state.cursor)) {
+    const dir = state.cursor.dir, essais = [];
+    if (isOccupied(state.cursor.row, state.cursor.col)) { advanceCursor(); essais.push(state.cursor); }
+    // la face qui porte le plus de lettres du mot, à partir de sa dernière lettre sur cette face
+    const n = f => faces.filter(x => x === f).length, f = faces.slice().sort((a, b) => n(b) - n(a))[0];
+    const [r0, c0] = cases[faces.lastIndexOf(f)], [, i0, j0] = versFace(r0, c0);
+    const h = cases.length > 1 && versFace(...cases[faces.indexOf(f)])[1] === i0;   // mot horizontal sur cette face
+    const libres = [];
+    for (let i = 0; i < 15; i++) for (let j = 0; j < 15; j++) {
+      const [row, col] = versPatron(f, i, j), suite = h ? i === i0 && j > j0 : j === j0 && i > i0;
+      if (!isOccupied(row, col)) libres.push({ row, col, d: Math.abs(i - i0) + Math.abs(j - j0) - (suite ? .5 : 0) });
+    }
+    libres.sort((a, b) => a.d - b.d);
+    if (libres.length) essais.push({ row: libres[0].row, col: libres[0].col, dir });
+    const choix = essais.find(bonne);
+    if (choix) state.cursor = { row: choix.row, col: choix.col, dir };
+  }
+  cubeSuivi = `${state.cursor.row},${state.cursor.col},0`;   // la vue est déjà la bonne
 }
 
 /** Gestionnaires des cases (clic, glisser-déposer, toucher…), grille classique comme cube. */
@@ -3516,6 +3542,7 @@ function placeTopAndAdvance(playerScore, playedWord = null, playedScore = null, 
   // Redessiner la grille immédiatement : indispensable pour le DERNIER coup, où
   // nextMove() enchaîne directement sur endGame() (modale) sans passer par le
   // renderBoard() habituel — sinon le dernier coup ne s'affiche jamais.
+  if (enCube()) curseurSurFaceDuTop(casesTop);
   renderBoard();
 }
 
@@ -7180,7 +7207,7 @@ function tsModeCourant() {
 
 async function tsChargeReserves(nom) {
   return Promise.all(TOURS.map(async (_, i) => {
-    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=542`);
+    const r = await fetch(`../topsping/${encodeURIComponent(nom)}/tour-${i + 1}.json?v=543`);
     if (!r.ok) throw new Error(`parties du ${TOURS[i].nom} introuvables (${nom})`);
     return (await r.json()).parties;
   }));
